@@ -13,7 +13,7 @@
 
   <style>
     @font-face {
-      font-family: 'AbelCustom';
+      font-family: 'Abel';
       src: url('https://lupargraf.github.io/acme/Solar/Abel-Regular.ttf') format('truetype');
       font-weight: normal;
       font-style: normal;
@@ -29,7 +29,7 @@
     body {
       background-color: #000000;
       color: #ffffff;
-      font-family: 'AbelCustom', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-family: 'Abel', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       min-height: 100dvh;
       width: 100%;
       display: flex;
@@ -80,7 +80,7 @@
       color: #ffffff;
       border: 1.5px solid rgba(255, 255, 255, 0.45);
       padding: 6px 10px;
-      font-family: 'AbelCustom', sans-serif;
+      font-family: 'Abel', sans-serif;
       font-size: 0.95rem;
       cursor: pointer;
       outline: none;
@@ -110,7 +110,7 @@
       color: #eeeeee;
       border: 1px solid rgba(255, 255, 255, 0.3);
       padding: 6px 12px;
-      font-family: 'AbelCustom', sans-serif;
+      font-family: 'Abel', sans-serif;
       font-size: 0.92rem;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -197,7 +197,7 @@
     }
 
     .bar-label {
-      font-family: 'AbelCustom', sans-serif;
+      font-family: 'Abel', sans-serif;
       pointer-events: none;
       dominant-baseline: central;
       letter-spacing: 0.3px;
@@ -306,6 +306,7 @@
     let currentBgDataUrl = null;
     let currentImageDims = null; // { width, height } de la imagen activa
     let currentInnerRadius = 52;
+    let isFittingWrapper = false;
 
     const SAMPLE_DATA = [
       { nivel: 3, nombre: 'Albacete', puntuacion: 175057 },
@@ -383,44 +384,67 @@
     }
 
     function fitChartWrapper(ratio) {
-      const safeRatio = (ratio && isFinite(ratio) && ratio > 0) ? ratio : DEFAULT_ASPECT_RATIO;
-      chartWrapper.style.aspectRatio = `${safeRatio} / 1`;
+      if (isFittingWrapper) return;
+      isFittingWrapper = true;
+      try {
+        const safeRatio = (ratio && isFinite(ratio) && ratio > 0) ? ratio : DEFAULT_ASPECT_RATIO;
+        chartWrapper.style.aspectRatio = `${safeRatio} / 1`;
 
-      const stageRect = stage.getBoundingClientRect();
-      const availW = Math.max(100, stageRect.width - 4);
-      const availH = Math.max(100, stageRect.height - 4);
+        const stageRect = stage.getBoundingClientRect();
+        const availW = Math.max(100, stageRect.width - 4);
+        const availH = Math.max(100, stageRect.height - 4);
 
-      let boxW = availW;
-      let boxH = boxW / safeRatio;
+        let boxW = availW;
+        let boxH = boxW / safeRatio;
 
-      if (boxH > availH) {
-        boxH = availH;
-        boxW = boxH * safeRatio;
+        if (boxH > availH) {
+          boxH = availH;
+          boxW = boxH * safeRatio;
+        }
+
+        chartWrapper.style.width = `${Math.floor(boxW)}px`;
+        chartWrapper.style.height = `${Math.floor(boxH)}px`;
+      } finally {
+        isFittingWrapper = false;
       }
-
-      chartWrapper.style.maxWidth = '100%';
-      chartWrapper.style.maxHeight = '100%';
-      chartWrapper.style.width = `${boxW.toFixed(2)}px`;
-      chartWrapper.style.height = `${boxH.toFixed(2)}px`;
     }
 
-    const resizeObserver = new ResizeObserver(() => {
-      fitChartWrapper(getCanvasAspectRatio());
-    });
-    resizeObserver.observe(stage);
-
+    let resizeRaf = null;
     window.addEventListener('resize', () => {
-      fitChartWrapper(getCanvasAspectRatio());
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => {
+        fitChartWrapper(getCanvasAspectRatio());
+      });
     });
 
-    function loadImageElement(src, useCors = false) {
+    function loadImageElement(src, useCors = false, timeoutMs = 6000) {
       return new Promise((resolve, reject) => {
         const img = new Image();
+        let settled = false;
+        const timer = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            reject(new Error('Image load timeout'));
+          }
+        }, timeoutMs);
+
         if (useCors) {
           img.crossOrigin = 'anonymous';
         }
-        img.onload = () => resolve(img);
-        img.onerror = reject;
+        img.onload = () => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            resolve(img);
+          }
+        };
+        img.onerror = (err) => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            reject(err);
+          }
+        };
         img.src = src;
       });
     }
@@ -454,16 +478,21 @@
         currentBgDataUrl = null;
         chartWrapper.style.backgroundColor = 'transparent';
         chartWrapper.style.backgroundImage = `url("${CME_BG_URL}")`;
-        try {
-          const img = await loadImageElement(CME_BG_URL, true);
-          const w = img.naturalWidth || img.width;
-          const h = img.naturalHeight || img.height;
-          currentImageDims = (w && h) ? { width: w, height: h } : null;
-        } catch (e) {
-          currentImageDims = null;
-        }
         fitChartWrapper(getCanvasAspectRatio());
         renderSolarChart(activeData);
+
+        try {
+          const img = await loadImageElement(CME_BG_URL, false);
+          const w = img.naturalWidth || img.width;
+          const h = img.naturalHeight || img.height;
+          if (w && h) {
+            currentImageDims = { width: w, height: h };
+            fitChartWrapper(getCanvasAspectRatio());
+            renderSolarChart(activeData);
+          }
+        } catch (e) {
+          // Mantener renderizado actual si la imagen remota tarda o falla
+        }
       }
     }
 
@@ -493,24 +522,26 @@
       renderSolarChart(activeData);
     });
 
-    function measureSvgTextWidth(text, fontSize) {
-      const tempText = svg.append('text')
-        .attr('class', 'bar-label')
-        .attr('font-family', "'AbelCustom', sans-serif")
-        .attr('font-size', `${fontSize}px`)
-        .attr('letter-spacing', '0.3px')
-        .style('opacity', 0)
-        .text(text);
-      const width = tempText.node().getComputedTextLength();
-      tempText.remove();
-      return width;
+    function estimateTextWidth(text, fontSize) {
+      try {
+        const tempText = svg.append('text')
+          .attr('class', 'bar-label')
+          .attr('font-family', "'Abel', sans-serif")
+          .attr('font-size', `${fontSize}px`)
+          .attr('letter-spacing', '0.3px')
+          .style('opacity', 0)
+          .text(text);
+        const node = tempText.node();
+        const width = (node && typeof node.getComputedTextLength === 'function')
+          ? node.getComputedTextLength()
+          : text.length * fontSize * 0.45;
+        tempText.remove();
+        return width;
+      } catch (e) {
+        return text.length * fontSize * 0.45;
+      }
     }
 
-    /**
-     * Calcula las dimensiones reales del conjunto de barras (independientemente de si las barras
-     * opuestas son iguales o desiguales), compara su relación de aspecto con la imagen de fondo
-     * y escala/centra la gráfica para inscribirla en CHART_MARGIN_FACTOR del eje limitante.
-     */
     function fitChartToBackgroundGeometry(chartG, barsG) {
       const hasSolidBg = Boolean(SOLID_BACKGROUNDS[currentBgMode]);
       const imgDims = (!hasSolidBg && currentImageDims && currentImageDims.width && currentImageDims.height)
@@ -526,39 +557,37 @@
         .attr('viewBox', `0 0 ${vbWidth} ${vbHeight}`)
         .attr('preserveAspectRatio', 'xMidYMid meet');
 
-      // Medimos el bounding box real de las barras ya construidas
-      const barsBBox = barsG.node().getBBox();
-      if (!barsBBox || barsBBox.width <= 0 || barsBBox.height <= 0) {
+      let barsBBox = null;
+      try {
+        barsBBox = barsG.node().getBBox();
+      } catch (e) {
+        barsBBox = null;
+      }
+
+      if (!barsBBox || !isFinite(barsBBox.width) || !isFinite(barsBBox.height) || barsBBox.width <= 0 || barsBBox.height <= 0) {
         chartG.attr('transform', `translate(${vbWidth / 2}, ${vbHeight / 2})`);
         return;
       }
 
       const barsW = barsBBox.width;
       const barsH = barsBBox.height;
-      const barsAspect = barsW / barsH;
 
-      // Eje limitante de la imagen: ancho si imgAspect < 1 (vertical), alto si imgAspect >= 1 (horizontal)
       const maxBoxW = vbWidth * CHART_MARGIN_FACTOR;
       const maxBoxH = vbHeight * CHART_MARGIN_FACTOR;
 
       let scale;
       if (imgAspect < 1) {
-        // Imagen vertical: tomamos el 95% del ancho como referencia principal,
-        // pero si la disposición de barras es más alta que ancha y superaría maxBoxH, ajustamos a maxBoxH.
         scale = maxBoxW / barsW;
         if (barsH * scale > maxBoxH) {
           scale = maxBoxH / barsH;
         }
       } else {
-        // Imagen horizontal: tomamos el 95% del alto como referencia principal,
-        // pero si la disposición de barras es más ancha que alta y superaría maxBoxW, ajustamos a maxBoxW.
         scale = maxBoxH / barsH;
         if (barsW * scale > maxBoxW) {
           scale = maxBoxW / barsW;
         }
       }
 
-      // Centro geométrico real de las barras (evita desplazamientos cuando una barra larga no tiene opuesta igual)
       const barsCenterX = barsBBox.x + barsW / 2;
       const barsCenterY = barsBBox.y + barsH / 2;
 
@@ -610,8 +639,6 @@
       const barsG = chartG.append('g').attr('class', 'bars-layer');
       const labelsG = chartG.append('g').attr('class', 'labels-layer');
 
-      // Centro transparente: no se dibuja círculo negro central
-
       const arcGenerator = d3.arc()
         .innerRadius(innerRadius)
         .outerRadius(d => rScale(d.puntuacion))
@@ -659,7 +686,7 @@
           ? `${d.nombre} ${d.puntuacion}`
           : `${d.puntuacion} ${d.nombre}`;
 
-        const textWidth = measureSvgTextWidth(labelText, fontSize);
+        const textWidth = estimateTextWidth(labelText, fontSize);
         const fitsInside = !isShorterThanMean && (barLength > (textWidth + padding * 2));
 
         const textColor = (d.nivel === 0 && fitsInside) ? '#000000' : '#ffffff';
@@ -727,7 +754,7 @@
           .attr('text-anchor', textAnchor)
           .attr('dominant-baseline', 'central')
           .attr('fill', textColor)
-          .attr('font-family', "'AbelCustom', sans-serif")
+          .attr('font-family', "'Abel', sans-serif")
           .attr('font-size', `${fontSize}px`)
           .attr('letter-spacing', '0.3px')
           .text(labelText);
@@ -875,13 +902,19 @@
         clonedSvg.setAttribute('width', String(pdfWidth));
         clonedSvg.setAttribute('height', String(pdfHeight));
 
+        clonedSvg.querySelectorAll('text').forEach((txtEl) => {
+          txtEl.removeAttribute('dominant-baseline');
+          txtEl.setAttribute('dy', '0.35em');
+          txtEl.setAttribute('font-family', 'Abel');
+        });
+
         const fontDataUrl = await getEmbeddedFontDataUrl();
         if (fontDataUrl) {
           const base64Font = fontDataUrl.split(',')[1];
           if (base64Font) {
             doc.addFileToVFS('Abel-Regular.ttf', base64Font);
-            doc.addFont('Abel-Regular.ttf', 'AbelCustom', 'normal');
-            doc.setFont('AbelCustom', 'normal');
+            doc.addFont('Abel-Regular.ttf', 'Abel', 'normal');
+            doc.setFont('Abel', 'normal');
           }
         }
 
@@ -901,9 +934,10 @@
       }
     });
 
-    document.fonts.ready.then(async () => {
-      await applyBackground('cme');
-      requestAnimationFrame(() => fitChartWrapper(getCanvasAspectRatio()));
+    window.addEventListener('DOMContentLoaded', () => {
+      fitChartWrapper(DEFAULT_ASPECT_RATIO);
+      renderSolarChart(activeData);
+      applyBackground('cme');
     });
   </script>
 </body>
