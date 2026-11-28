@@ -13,7 +13,7 @@
 
   <style>
     @font-face {
-      font-family: 'AbelCustom';
+      font-family: 'Abel';
       src: url('https://lupargraf.github.io/acme/Solar/Abel-Regular.ttf') format('truetype');
       font-weight: normal;
       font-style: normal;
@@ -29,7 +29,7 @@
     body {
       background-color: #000000;
       color: #ffffff;
-      font-family: 'AbelCustom', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-family: 'Abel', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       min-height: 100dvh;
       width: 100%;
       display: flex;
@@ -80,7 +80,7 @@
       color: #ffffff;
       border: 1.5px solid rgba(255, 255, 255, 0.45);
       padding: 6px 10px;
-      font-family: 'AbelCustom', sans-serif;
+      font-family: 'Abel', sans-serif;
       font-size: 0.95rem;
       cursor: pointer;
       outline: none;
@@ -110,7 +110,7 @@
       color: #eeeeee;
       border: 1px solid rgba(255, 255, 255, 0.3);
       padding: 6px 12px;
-      font-family: 'AbelCustom', sans-serif;
+      font-family: 'Abel', sans-serif;
       font-size: 0.92rem;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -197,7 +197,7 @@
     }
 
     .bar-label {
-      font-family: 'AbelCustom', sans-serif;
+      font-family: 'Abel', sans-serif;
       pointer-events: none;
       dominant-baseline: central;
       letter-spacing: 0.3px;
@@ -296,18 +296,68 @@
 
     const FONT_URL = 'https://lupargraf.github.io/acme/Solar/Abel-Regular.ttf';
     const CME_BG_URL = 'https://lupargraf.github.io/acme/Solar/fondosolar.jpg';
+
+    // Fracción del eje limitante de la imagen de fondo que ocupará la gráfica (0.95 = 5% de margen)
     const CHART_MARGIN_FACTOR = 0.95;
+
     const DEFAULT_ASPECT_RATIO = 1;
 
     let currentBgMode = 'cme';
     let currentBgDataUrl = null;
-    let currentImageDims = null;
+    let currentImageDims = null; // { width, height } de la imagen activa
     let currentInnerRadius = 52;
 
     const SAMPLE_DATA = [
       { nivel: 3, nombre: 'Albacete', puntuacion: 175057 },
       { nivel: 3, nombre: 'Alicante', puntuacion: 371896 },
-      { nivel: 4, nombre: 'Almería', puntuacion: 207195 }
+      { nivel: 4, nombre: 'Almería', puntuacion: 207195 },
+      { nivel: 2, nombre: 'Ávila', puntuacion: 60555 },
+      { nivel: 4, nombre: 'Badajoz', puntuacion: 151750 },
+      { nivel: 1, nombre: 'Barcelona', puntuacion: 1717247 },
+      { nivel: 1, nombre: 'Bilbao', puntuacion: 353898 },
+      { nivel: 1, nombre: 'Burgos', puntuacion: 179267 },
+      { nivel: 2, nombre: 'Cáceres', puntuacion: 97693 },
+      { nivel: 4, nombre: 'Cádiz', puntuacion: 109476 },
+      { nivel: 3, nombre: 'Castellón', puntuacion: 187458 },
+      { nivel: 2, nombre: 'Ciudad Real', puntuacion: 76623 },
+      { nivel: 4, nombre: 'Córdoba', puntuacion: 326534 },
+      { nivel: 2, nombre: 'Cuenca', puntuacion: 54037 },
+      { nivel: 1, nombre: 'Gerona', puntuacion: 108695 },
+      { nivel: 4, nombre: 'Granada', puntuacion: 240445 },
+      { nivel: 2, nombre: 'Guadalajara', puntuacion: 93558 },
+      { nivel: 4, nombre: 'Huelva', puntuacion: 144598 },
+      { nivel: 1, nombre: 'Huesca', puntuacion: 55819 },
+      { nivel: 4, nombre: 'Jaén', puntuacion: 112587 },
+      { nivel: 0, nombre: 'La Coruña', puntuacion: 253726 },
+      { nivel: 4, nombre: 'Las Palmas de GC', puntuacion: 387127 },
+      { nivel: 0, nombre: 'León', puntuacion: 125556 },
+      { nivel: 1, nombre: 'Lérida', puntuacion: 150237 },
+      { nivel: 1, nombre: 'Logroño', puntuacion: 152157 },
+      { nivel: 0, nombre: 'Lugo', puntuacion: 101247 },
+      { nivel: 2, nombre: 'Madrid', puntuacion: 3472900 },
+      { nivel: 4, nombre: 'Málaga', puntuacion: 603514 },
+      { nivel: 3, nombre: 'Murcia', puntuacion: 484614 },
+      { nivel: 0, nombre: 'Ourense', puntuacion: 106586 },
+      { nivel: 0, nombre: 'Oviedo', puntuacion: 225370 },
+      { nivel: 2, nombre: 'Palencia', puntuacion: 78316 },
+      { nivel: 3, nombre: 'Palma', puntuacion: 446558 },
+      { nivel: 1, nombre: 'Pamplona', puntuacion: 211519 },
+      { nivel: 0, nombre: 'Pontevedra', puntuacion: 83979 },
+      { nivel: 2, nombre: 'Salamanca', puntuacion: 146822 },
+      { nivel: 1, nombre: 'San Sebastián', puntuacion: 189691 },
+      { nivel: 0, nombre: 'Santander', puntuacion: 176271 },
+      { nivel: 4, nombre: 'SC de Tenerife', puntuacion: 211652 },
+      { nivel: 2, nombre: 'Segovia', puntuacion: 53091 },
+      { nivel: 4, nombre: 'Sevilla', puntuacion: 700002 },
+      { nivel: 2, nombre: 'Soria', puntuacion: 41327 },
+      { nivel: 1, nombre: 'Tarragona', puntuacion: 145533 },
+      { nivel: 2, nombre: 'Teruel', puntuacion: 36956 },
+      { nivel: 2, nombre: 'Toledo', puntuacion: 87872 },
+      { nivel: 3, nombre: 'Valencia', puntuacion: 849682 },
+      { nivel: 2, nombre: 'Valladolid', puntuacion: 305023 },
+      { nivel: 1, nombre: 'Vitoria', puntuacion: 262657 },
+      { nivel: 2, nombre: 'Zamora', puntuacion: 60346 },
+      { nivel: 1, nombre: 'Zaragoza', puntuacion: 708611 }
     ];
 
     let activeData = SAMPLE_DATA.slice();
@@ -354,6 +404,11 @@
       chartWrapper.style.height = `${boxH.toFixed(2)}px`;
     }
 
+    const resizeObserver = new ResizeObserver(() => {
+      fitChartWrapper(getCanvasAspectRatio());
+    });
+    resizeObserver.observe(stage);
+
     window.addEventListener('resize', () => {
       fitChartWrapper(getCanvasAspectRatio());
     });
@@ -361,7 +416,9 @@
     function loadImageElement(src, useCors = false) {
       return new Promise((resolve, reject) => {
         const img = new Image();
-        if (useCors) img.crossOrigin = 'anonymous';
+        if (useCors) {
+          img.crossOrigin = 'anonymous';
+        }
         img.onload = () => resolve(img);
         img.onerror = reject;
         img.src = src;
@@ -439,7 +496,7 @@
     function measureSvgTextWidth(text, fontSize) {
       const tempText = svg.append('text')
         .attr('class', 'bar-label')
-        .attr('font-family', "'AbelCustom', sans-serif")
+        .attr('font-family', "'Abel', sans-serif")
         .attr('font-size', `${fontSize}px`)
         .attr('letter-spacing', '0.3px')
         .style('opacity', 0)
@@ -491,8 +548,12 @@
 
       const barsCenterX = barsBBox.x + barsW / 2;
       const barsCenterY = barsBBox.y + barsH / 2;
-      const tx = (vbWidth / 2) - barsCenterX * scale;
-      const ty = (vbHeight / 2) - barsCenterY * scale;
+
+      const targetCenterX = vbWidth / 2;
+      const targetCenterY = vbHeight / 2;
+
+      const tx = targetCenterX - barsCenterX * scale;
+      const ty = targetCenterY - barsCenterY * scale;
 
       chartG.attr('transform', `translate(${tx}, ${ty}) scale(${scale})`);
     }
@@ -511,6 +572,7 @@
 
       const innerRadius = Math.max(10, Math.min(260, currentInnerRadius));
       const maxOuterRadius = Math.max(innerRadius + 120, 485);
+
       const maxScore = d3.max(data, d => d.puntuacion) || 100;
 
       const rScale = d3.scaleLinear()
@@ -584,7 +646,9 @@
 
         const textWidth = measureSvgTextWidth(labelText, fontSize);
         const fitsInside = !isShorterThanMean && (barLength > (textWidth + padding * 2));
+
         const textColor = (d.nivel === 0 && fitsInside) ? '#000000' : '#ffffff';
+
         const angleDeg = (normalizedAngle * 180 / Math.PI) - 90;
 
         let radiusPos;
@@ -648,7 +712,7 @@
           .attr('text-anchor', textAnchor)
           .attr('dominant-baseline', 'central')
           .attr('fill', textColor)
-          .attr('font-family', "'AbelCustom', sans-serif")
+          .attr('font-family', "'Abel', sans-serif")
           .attr('font-size', `${fontSize}px`)
           .attr('letter-spacing', '0.3px')
           .text(labelText);
@@ -667,6 +731,7 @@
       if (!rows || rows.length === 0) return [];
 
       const parsed = [];
+
       const firstRow = rows[0] || [];
       const col1First = String(firstRow[0] ?? '').trim().toLowerCase();
       const col2First = String(firstRow[1] ?? '').trim().toLowerCase();
@@ -674,12 +739,19 @@
 
       for (let r = startRowIndex; r < rows.length; r++) {
         const row = rows[r] || [];
-        const nombre = String(row[1] ?? '').trim();
-        if (!nombre) break;
+        const rawNivel = row[0];
+        const rawNombre = row[1];
+        const rawPuntuacion = row[2];
 
-        const nivelNum = Number(String(row[0] ?? '').trim().replace(',', '.'));
+        const nombre = String(rawNombre ?? '').trim();
+
+        if (!nombre) {
+          break;
+        }
+
+        const nivelNum = Number(String(rawNivel ?? '').trim().replace(',', '.'));
         const nivel = Number.isInteger(nivelNum) ? nivelNum : Math.trunc(nivelNum);
-        const puntuacion = parseFloat(String(row[2] ?? '0').replace(',', '.'));
+        const puntuacion = parseFloat(String(rawPuntuacion ?? '0').replace(',', '.'));
 
         if (!isNaN(nivel) && nivel >= 0 && nivel <= 4) {
           parsed.push({
@@ -788,13 +860,19 @@
         clonedSvg.setAttribute('width', String(pdfWidth));
         clonedSvg.setAttribute('height', String(pdfHeight));
 
+        clonedSvg.querySelectorAll('text').forEach((txtEl) => {
+          txtEl.removeAttribute('dominant-baseline');
+          txtEl.setAttribute('dy', '0.35em');
+          txtEl.setAttribute('font-family', 'Abel');
+        });
+
         const fontDataUrl = await getEmbeddedFontDataUrl();
         if (fontDataUrl) {
           const base64Font = fontDataUrl.split(',')[1];
           if (base64Font) {
             doc.addFileToVFS('Abel-Regular.ttf', base64Font);
-            doc.addFont('Abel-Regular.ttf', 'AbelCustom', 'normal');
-            doc.setFont('AbelCustom', 'normal');
+            doc.addFont('Abel-Regular.ttf', 'Abel', 'normal');
+            doc.setFont('Abel', 'normal');
           }
         }
 
