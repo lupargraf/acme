@@ -306,7 +306,6 @@
     let currentBgDataUrl = null;
     let currentImageDims = null; // { width, height } de la imagen activa
     let currentInnerRadius = 52;
-    let isFittingWrapper = false;
 
     const SAMPLE_DATA = [
       { nivel: 3, nombre: 'Albacete', puntuacion: 175057 },
@@ -384,29 +383,23 @@
     }
 
     function fitChartWrapper(ratio) {
-      if (isFittingWrapper) return;
-      isFittingWrapper = true;
-      try {
-        const safeRatio = (ratio && isFinite(ratio) && ratio > 0) ? ratio : DEFAULT_ASPECT_RATIO;
-        chartWrapper.style.aspectRatio = `${safeRatio} / 1`;
+      const safeRatio = (ratio && isFinite(ratio) && ratio > 0) ? ratio : DEFAULT_ASPECT_RATIO;
+      chartWrapper.style.aspectRatio = `${safeRatio} / 1`;
 
-        const stageRect = stage.getBoundingClientRect();
-        const availW = Math.max(100, stageRect.width - 4);
-        const availH = Math.max(100, stageRect.height - 4);
+      const stageRect = stage.getBoundingClientRect();
+      const availW = Math.max(120, stageRect.width - 4);
+      const availH = Math.max(120, stageRect.height - 4);
 
-        let boxW = availW;
-        let boxH = boxW / safeRatio;
+      let boxW = availW;
+      let boxH = boxW / safeRatio;
 
-        if (boxH > availH) {
-          boxH = availH;
-          boxW = boxH * safeRatio;
-        }
-
-        chartWrapper.style.width = `${Math.floor(boxW)}px`;
-        chartWrapper.style.height = `${Math.floor(boxH)}px`;
-      } finally {
-        isFittingWrapper = false;
+      if (boxH > availH) {
+        boxH = availH;
+        boxW = boxH * safeRatio;
       }
+
+      chartWrapper.style.width = `${Math.floor(boxW)}px`;
+      chartWrapper.style.height = `${Math.floor(boxH)}px`;
     }
 
     let resizeRaf = null;
@@ -417,7 +410,7 @@
       });
     });
 
-    function loadImageElement(src, useCors = false, timeoutMs = 6000) {
+    function loadImageElement(src, useCors = false, timeoutMs = 5000) {
       return new Promise((resolve, reject) => {
         const img = new Image();
         let settled = false;
@@ -478,8 +471,6 @@
         currentBgDataUrl = null;
         chartWrapper.style.backgroundColor = 'transparent';
         chartWrapper.style.backgroundImage = `url("${CME_BG_URL}")`;
-        fitChartWrapper(getCanvasAspectRatio());
-        renderSolarChart(activeData);
 
         try {
           const img = await loadImageElement(CME_BG_URL, false);
@@ -487,12 +478,12 @@
           const h = img.naturalHeight || img.height;
           if (w && h) {
             currentImageDims = { width: w, height: h };
-            fitChartWrapper(getCanvasAspectRatio());
-            renderSolarChart(activeData);
           }
         } catch (e) {
-          // Mantener renderizado actual si la imagen remota tarda o falla
+          // Continuar aunque la imagen no haya cargado aún
         }
+        fitChartWrapper(getCanvasAspectRatio());
+        renderSolarChart(activeData);
       }
     }
 
@@ -523,23 +514,7 @@
     });
 
     function estimateTextWidth(text, fontSize) {
-      try {
-        const tempText = svg.append('text')
-          .attr('class', 'bar-label')
-          .attr('font-family', "'Abel', sans-serif")
-          .attr('font-size', `${fontSize}px`)
-          .attr('letter-spacing', '0.3px')
-          .style('opacity', 0)
-          .text(text);
-        const node = tempText.node();
-        const width = (node && typeof node.getComputedTextLength === 'function')
-          ? node.getComputedTextLength()
-          : text.length * fontSize * 0.45;
-        tempText.remove();
-        return width;
-      } catch (e) {
-        return text.length * fontSize * 0.45;
-      }
+      return text.length * fontSize * 0.44;
     }
 
     function fitChartToBackgroundGeometry(chartG, barsG) {
@@ -936,7 +911,6 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       fitChartWrapper(DEFAULT_ASPECT_RATIO);
-      renderSolarChart(activeData);
       applyBackground('cme');
     });
   </script>
