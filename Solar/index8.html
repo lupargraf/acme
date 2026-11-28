@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GRÁFICA SOLAR</title>
 
+  <!-- Librerías externas vía CDN -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://d3js.org/d3.v7.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
@@ -12,7 +13,7 @@
 
   <style>
     @font-face {
-      font-family: 'Abel';
+      font-family: 'AbelCustom';
       src: url('https://lupargraf.github.io/acme/Solar/Abel-Regular.ttf') format('truetype');
       font-weight: normal;
       font-style: normal;
@@ -28,7 +29,7 @@
     body {
       background-color: #000000;
       color: #ffffff;
-      font-family: 'Abel', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-family: 'AbelCustom', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       min-height: 100dvh;
       width: 100%;
       display: flex;
@@ -79,7 +80,7 @@
       color: #ffffff;
       border: 1.5px solid rgba(255, 255, 255, 0.45);
       padding: 6px 10px;
-      font-family: 'Abel', sans-serif;
+      font-family: 'AbelCustom', sans-serif;
       font-size: 0.95rem;
       cursor: pointer;
       outline: none;
@@ -109,7 +110,7 @@
       color: #eeeeee;
       border: 1px solid rgba(255, 255, 255, 0.3);
       padding: 6px 12px;
-      font-family: 'Abel', sans-serif;
+      font-family: 'AbelCustom', sans-serif;
       font-size: 0.92rem;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -196,7 +197,7 @@
     }
 
     .bar-label {
-      font-family: 'Abel', sans-serif;
+      font-family: 'AbelCustom', sans-serif;
       pointer-events: none;
       dominant-baseline: central;
       letter-spacing: 0.3px;
@@ -383,8 +384,8 @@
       chartWrapper.style.aspectRatio = `${safeRatio} / 1`;
 
       const stageRect = stage.getBoundingClientRect();
-      const availW = Math.max(120, stageRect.width - 4);
-      const availH = Math.max(120, stageRect.height - 4);
+      const availW = Math.max(100, stageRect.width - 4);
+      const availH = Math.max(100, stageRect.height - 4);
 
       let boxW = availW;
       let boxH = boxW / safeRatio;
@@ -394,8 +395,10 @@
         boxW = boxH * safeRatio;
       }
 
-      chartWrapper.style.width = `${Math.floor(boxW)}px`;
-      chartWrapper.style.height = `${Math.floor(boxH)}px`;
+      chartWrapper.style.maxWidth = '100%';
+      chartWrapper.style.maxHeight = '100%';
+      chartWrapper.style.width = `${boxW.toFixed(2)}px`;
+      chartWrapper.style.height = `${boxH.toFixed(2)}px`;
     }
 
     window.addEventListener('resize', () => {
@@ -412,7 +415,7 @@
       });
     }
 
-    function applyBackground(mode, customDataUrl = null) {
+    async function applyBackground(mode, customDataUrl = null) {
       if (SOLID_BACKGROUNDS[mode]) {
         currentBgMode = mode;
         currentBgDataUrl = null;
@@ -426,34 +429,31 @@
         currentBgDataUrl = customDataUrl;
         chartWrapper.style.backgroundColor = 'transparent';
         chartWrapper.style.backgroundImage = `url("${customDataUrl}")`;
-        const img = new Image();
-        img.onload = () => {
+        try {
+          const img = await loadImageElement(customDataUrl, false);
           const w = img.naturalWidth || img.width;
           const h = img.naturalHeight || img.height;
           currentImageDims = (w && h) ? { width: w, height: h } : null;
-          fitChartWrapper(getCanvasAspectRatio());
-          renderSolarChart(activeData);
-        };
-        img.src = customDataUrl;
+        } catch (e) {
+          currentImageDims = null;
+        }
+        fitChartWrapper(getCanvasAspectRatio());
+        renderSolarChart(activeData);
       } else {
         currentBgMode = 'cme';
         currentBgDataUrl = null;
         chartWrapper.style.backgroundColor = 'transparent';
         chartWrapper.style.backgroundImage = `url("${CME_BG_URL}")`;
-        fitChartWrapper(getCanvasAspectRatio());
-        renderSolarChart(activeData);
-
-        const img = new Image();
-        img.onload = () => {
+        try {
+          const img = await loadImageElement(CME_BG_URL, true);
           const w = img.naturalWidth || img.width;
           const h = img.naturalHeight || img.height;
-          if (w && h) {
-            currentImageDims = { width: w, height: h };
-            fitChartWrapper(getCanvasAspectRatio());
-            renderSolarChart(activeData);
-          }
-        };
-        img.src = CME_BG_URL;
+          currentImageDims = (w && h) ? { width: w, height: h } : null;
+        } catch (e) {
+          currentImageDims = null;
+        }
+        fitChartWrapper(getCanvasAspectRatio());
+        renderSolarChart(activeData);
       }
     }
 
@@ -470,8 +470,8 @@
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function(evt) {
-        applyBackground('custom', evt.target.result);
+      reader.onload = async function(evt) {
+        await applyBackground('custom', evt.target.result);
         statusMsg.textContent = `Fondo personalizado "${file.name}" aplicado.`;
       };
       reader.readAsDataURL(file);
@@ -483,49 +483,20 @@
       renderSolarChart(activeData);
     });
 
-    function estimateTextWidth(text, fontSize) {
-      return text.length * fontSize * 0.44;
+    function measureSvgTextWidth(text, fontSize) {
+      const tempText = svg.append('text')
+        .attr('class', 'bar-label')
+        .attr('font-family', "'AbelCustom', sans-serif")
+        .attr('font-size', `${fontSize}px`)
+        .attr('letter-spacing', '0.3px')
+        .style('opacity', 0)
+        .text(text);
+      const width = tempText.node().getComputedTextLength();
+      tempText.remove();
+      return width;
     }
 
-    function computeBarsBounds(sortedData, rScale, innerRadius, stepAngle, barAngle) {
-      let minX = -innerRadius;
-      let maxX = innerRadius;
-      let minY = -innerRadius;
-      let maxY = innerRadius;
-
-      sortedData.forEach((d, i) => {
-        const r = rScale(d.puntuacion);
-        const a0 = i * stepAngle;
-        const a1 = i * stepAngle + barAngle;
-        const steps = 6;
-        for (let s = 0; s <= steps; s++) {
-          const ang = a0 + ((a1 - a0) * s) / steps;
-          // d3.arc usa 0 en las 12 en punto y sentido horario
-          const px = Math.sin(ang) * r;
-          const py = -Math.cos(ang) * r;
-          if (px < minX) minX = px;
-          if (px > maxX) maxX = px;
-          if (py < minY) minY = py;
-          if (py > maxY) maxY = py;
-        }
-      });
-
-      return {
-        x: minX,
-        y: minY,
-        width: Math.max(1, maxX - minX),
-        height: Math.max(1, maxY - minY)
-      };
-    }
-
-    function renderSolarChart(rawData) {
-      svg.selectAll('*').remove();
-
-      if (!rawData || rawData.length === 0) {
-        statusMsg.textContent = 'No se encontraron registros válidos en la tabla.';
-        return;
-      }
-
+    function fitChartToBackgroundGeometry(chartG, barsG) {
       const hasSolidBg = Boolean(SOLID_BACKGROUNDS[currentBgMode]);
       const imgDims = (!hasSolidBg && currentImageDims && currentImageDims.width && currentImageDims.height)
         ? currentImageDims
@@ -539,6 +510,47 @@
       svg
         .attr('viewBox', `0 0 ${vbWidth} ${vbHeight}`)
         .attr('preserveAspectRatio', 'xMidYMid meet');
+
+      const barsBBox = barsG.node().getBBox();
+      if (!barsBBox || barsBBox.width <= 0 || barsBBox.height <= 0) {
+        chartG.attr('transform', `translate(${vbWidth / 2}, ${vbHeight / 2})`);
+        return;
+      }
+
+      const barsW = barsBBox.width;
+      const barsH = barsBBox.height;
+
+      const maxBoxW = vbWidth * CHART_MARGIN_FACTOR;
+      const maxBoxH = vbHeight * CHART_MARGIN_FACTOR;
+
+      let scale;
+      if (imgAspect < 1) {
+        scale = maxBoxW / barsW;
+        if (barsH * scale > maxBoxH) {
+          scale = maxBoxH / barsH;
+        }
+      } else {
+        scale = maxBoxH / barsH;
+        if (barsW * scale > maxBoxW) {
+          scale = maxBoxW / barsW;
+        }
+      }
+
+      const barsCenterX = barsBBox.x + barsW / 2;
+      const barsCenterY = barsBBox.y + barsH / 2;
+      const tx = (vbWidth / 2) - barsCenterX * scale;
+      const ty = (vbHeight / 2) - barsCenterY * scale;
+
+      chartG.attr('transform', `translate(${tx}, ${ty}) scale(${scale})`);
+    }
+
+    function renderSolarChart(rawData) {
+      svg.selectAll('*').remove();
+
+      if (!rawData || rawData.length === 0) {
+        statusMsg.textContent = 'No se encontraron registros válidos en la tabla.';
+        return;
+      }
 
       const data = rawData
         .map((d, idx) => ({ ...d, originalIndex: idx }))
@@ -557,26 +569,6 @@
       const stepAngle = totalAngle / n;
       const barAngle = stepAngle / 1.1;
 
-      const barsBounds = computeBarsBounds(data, rScale, innerRadius, stepAngle, barAngle);
-      const maxBoxW = vbWidth * CHART_MARGIN_FACTOR;
-      const maxBoxH = vbHeight * CHART_MARGIN_FACTOR;
-
-      let scale = imgAspect < 1
-        ? (maxBoxW / barsBounds.width)
-        : (maxBoxH / barsBounds.height);
-
-      if (barsBounds.width * scale > maxBoxW) scale = maxBoxW / barsBounds.width;
-      if (barsBounds.height * scale > maxBoxH) scale = maxBoxH / barsBounds.height;
-
-      const barsCenterX = barsBounds.x + barsBounds.width / 2;
-      const barsCenterY = barsBounds.y + barsBounds.height / 2;
-      const tx = (vbWidth / 2) - barsCenterX * scale;
-      const ty = (vbHeight / 2) - barsCenterY * scale;
-
-      const chartG = svg.append('g')
-        .attr('class', 'solar-chart-root')
-        .attr('transform', `translate(${tx}, ${ty}) scale(${scale})`);
-
       const useDenseLayout = n >= 100;
       const meanBarLength = d3.mean(data, d => rScale(d.puntuacion) - innerRadius) || 0;
       const meanOuterRadius = innerRadius + meanBarLength;
@@ -586,13 +578,17 @@
         ? Math.max(8, Math.min(16.5, innerArcWidth * 1.95))
         : Math.max(6.5, Math.min(12.5, innerArcWidth * 1.45));
 
+      const chartG = svg.append('g').attr('class', 'solar-chart-root');
+      const barsG = chartG.append('g').attr('class', 'bars-layer');
+      const labelsG = chartG.append('g').attr('class', 'labels-layer');
+
       const arcGenerator = d3.arc()
         .innerRadius(innerRadius)
         .outerRadius(d => rScale(d.puntuacion))
         .startAngle((d, i) => i * stepAngle)
         .endAngle((d, i) => i * stepAngle + barAngle);
 
-      chartG.selectAll('.bar')
+      barsG.selectAll('.bar')
         .data(data)
         .enter()
         .append('path')
@@ -633,7 +629,7 @@
           ? `${d.nombre} ${d.puntuacion}`
           : `${d.puntuacion} ${d.nombre}`;
 
-        const textWidth = estimateTextWidth(labelText, fontSize);
+        const textWidth = measureSvgTextWidth(labelText, fontSize);
         const fitsInside = !isShorterThanMean && (barLength > (textWidth + padding * 2));
         const textColor = (d.nivel === 0 && fitsInside) ? '#000000' : '#ffffff';
         const angleDeg = (normalizedAngle * 180 / Math.PI) - 90;
@@ -652,7 +648,7 @@
             const x2 = Math.sin(normalizedAngle) * lineEndR;
             const y2 = -Math.cos(normalizedAngle) * lineEndR;
 
-            chartG.append('line')
+            labelsG.append('line')
               .attr('class', 'leader-line')
               .attr('x1', x1)
               .attr('y1', y1)
@@ -693,17 +689,19 @@
         const x = Math.sin(normalizedAngle) * radiusPos;
         const y = -Math.cos(normalizedAngle) * radiusPos;
 
-        chartG.append('text')
+        labelsG.append('text')
           .attr('class', 'bar-label')
           .attr('transform', `translate(${x}, ${y}) rotate(${finalRotation})`)
           .attr('text-anchor', textAnchor)
           .attr('dominant-baseline', 'central')
           .attr('fill', textColor)
-          .attr('font-family', "'Abel', sans-serif")
+          .attr('font-family', "'AbelCustom', sans-serif")
           .attr('font-size', `${fontSize}px`)
           .attr('letter-spacing', '0.3px')
           .text(labelText);
       });
+
+      fitChartToBackgroundGeometry(chartG, barsG);
     }
 
     function parseWorkbookFirstThreeCols(arrayBuffer) {
@@ -837,19 +835,13 @@
         clonedSvg.setAttribute('width', String(pdfWidth));
         clonedSvg.setAttribute('height', String(pdfHeight));
 
-        clonedSvg.querySelectorAll('text').forEach((txtEl) => {
-          txtEl.removeAttribute('dominant-baseline');
-          txtEl.setAttribute('dy', '0.35em');
-          txtEl.setAttribute('font-family', 'Abel');
-        });
-
         const fontDataUrl = await getEmbeddedFontDataUrl();
         if (fontDataUrl) {
           const base64Font = fontDataUrl.split(',')[1];
           if (base64Font) {
             doc.addFileToVFS('Abel-Regular.ttf', base64Font);
-            doc.addFont('Abel-Regular.ttf', 'Abel', 'normal');
-            doc.setFont('Abel', 'normal');
+            doc.addFont('Abel-Regular.ttf', 'AbelCustom', 'normal');
+            doc.setFont('AbelCustom', 'normal');
           }
         }
 
@@ -869,8 +861,10 @@
       }
     });
 
-    fitChartWrapper(DEFAULT_ASPECT_RATIO);
-    applyBackground('cme');
+    document.fonts.ready.then(async () => {
+      await applyBackground('cme');
+      requestAnimationFrame(() => fitChartWrapper(getCanvasAspectRatio()));
+    });
   </script>
 </body>
 </html>
