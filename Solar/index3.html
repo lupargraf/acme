@@ -308,56 +308,33 @@
     let currentInnerRadius = 52;
 
     const SAMPLE_DATA = [
-      { nivel: 3, nombre: 'Albacete', puntuacion: 175057 },
-      { nivel: 3, nombre: 'Alicante', puntuacion: 371896 },
-      { nivel: 4, nombre: 'Almería', puntuacion: 207195 },
-      { nivel: 2, nombre: 'Ávila', puntuacion: 60555 },
-      { nivel: 4, nombre: 'Badajoz', puntuacion: 151750 },
-      { nivel: 1, nombre: 'Barcelona', puntuacion: 1717247 },
-      { nivel: 1, nombre: 'Bilbao', puntuacion: 353898 },
-      { nivel: 1, nombre: 'Burgos', puntuacion: 179267 },
-      { nivel: 2, nombre: 'Cáceres', puntuacion: 97693 },
-      { nivel: 4, nombre: 'Cádiz', puntuacion: 109476 },
-      { nivel: 3, nombre: 'Castellón', puntuacion: 187458 },
-      { nivel: 2, nombre: 'Ciudad Real', puntuacion: 76623 },
-      { nivel: 4, nombre: 'Córdoba', puntuacion: 326534 },
-      { nivel: 2, nombre: 'Cuenca', puntuacion: 54037 },
-      { nivel: 1, nombre: 'Gerona', puntuacion: 108695 },
-      { nivel: 4, nombre: 'Granada', puntuacion: 240445 },
-      { nivel: 2, nombre: 'Guadalajara', puntuacion: 93558 },
-      { nivel: 4, nombre: 'Huelva', puntuacion: 144598 },
-      { nivel: 1, nombre: 'Huesca', puntuacion: 55819 },
-      { nivel: 4, nombre: 'Jaén', puntuacion: 112587 },
-      { nivel: 0, nombre: 'La Coruña', puntuacion: 253726 },
-      { nivel: 4, nombre: 'Las Palmas de GC', puntuacion: 387127 },
-      { nivel: 0, nombre: 'León', puntuacion: 125556 },
-      { nivel: 1, nombre: 'Lérida', puntuacion: 150237 },
-      { nivel: 1, nombre: 'Logroño', puntuacion: 152157 },
-      { nivel: 0, nombre: 'Lugo', puntuacion: 101247 },
-      { nivel: 2, nombre: 'Madrid', puntuacion: 3472900 },
-      { nivel: 4, nombre: 'Málaga', puntuacion: 603514 },
-      { nivel: 3, nombre: 'Murcia', puntuacion: 484614 },
-      { nivel: 0, nombre: 'Ourense', puntuacion: 106586 },
-      { nivel: 0, nombre: 'Oviedo', puntuacion: 225370 },
-      { nivel: 2, nombre: 'Palencia', puntuacion: 78316 },
-      { nivel: 3, nombre: 'Palma', puntuacion: 446558 },
-      { nivel: 1, nombre: 'Pamplona', puntuacion: 211519 },
-      { nivel: 0, nombre: 'Pontevedra', puntuacion: 83979 },
-      { nivel: 2, nombre: 'Salamanca', puntuacion: 146822 },
-      { nivel: 1, nombre: 'San Sebastián', puntuacion: 189691 },
-      { nivel: 0, nombre: 'Santander', puntuacion: 176271 },
-      { nivel: 4, nombre: 'SC de Tenerife', puntuacion: 211652 },
-      { nivel: 2, nombre: 'Segovia', puntuacion: 53091 },
-      { nivel: 4, nombre: 'Sevilla', puntuacion: 700002 },
-      { nivel: 2, nombre: 'Soria', puntuacion: 41327 },
-      { nivel: 1, nombre: 'Tarragona', puntuacion: 145533 },
-      { nivel: 2, nombre: 'Teruel', puntuacion: 36956 },
-      { nivel: 2, nombre: 'Toledo', puntuacion: 87872 },
-      { nivel: 3, nombre: 'Valencia', puntuacion: 849682 },
-      { nivel: 2, nombre: 'Valladolid', puntuacion: 305023 },
-      { nivel: 1, nombre: 'Vitoria', puntuacion: 262657 },
-      { nivel: 2, nombre: 'Zamora', puntuacion: 60346 },
-      { nivel: 1, nombre: 'Zaragoza', puntuacion: 708611 }
+      { nivel: 1, nombre: 'Jara Club - Madrid', puntuacion: 513 },
+      { nivel: 1, nombre: 'Mizar - Madrid', puntuacion: 205 },
+      { nivel: 1, nombre: 'Codaste - Madrid', puntuacion: 381 },
+      { nivel: 0, nombre: 'Collvert - Valencia', puntuacion: 457 },
+      { nivel: 2, nombre: 'Aneto - Zaragoza', puntuacion: 133 },
+      { nivel: 4, nombre: 'Tarfía - Sevilla', puntuacion: 495 },
+      { nivel: 1, nombre: 'Argos - Madrid', puntuacion: 509 },
+      { nivel: 1, nombre: 'Terral - Salamanca', puntuacion: 79 },
+      { nivel: 1, nombre: 'Zarco - Madrid', puntuacion: 233 },
+      { nivel: 2, nombre: 'Balandráu - Barcelona', puntuacion: 507 },
+      { nivel: 0, nombre: 'Dardo - Valencia', puntuacion: 421 },
+      { nivel: 2, nombre: 'Padua - Barcelona', puntuacion: 376 },
+      { nivel: 2, nombre: 'Daumar - Barcelona', puntuacion: 510 },
+      { nivel: 0, nombre: 'Azarbe - Murcia', puntuacion: 428 },
+      { nivel: 3, nombre: 'Rueiro - La Coruña', puntuacion: 64 },
+      { nivel: 3, nombre: 'Albeiro - Vigo', puntuacion: 171 },
+      { nivel: 4, nombre: 'Maestranza - Málaga', puntuacion: 459 },
+      { nivel: 4, nombre: 'Torzal - Almería', puntuacion: 276 },
+      { nivel: 4, nombre: 'Club Montañero de Estudiantes - Granada', puntuacion: 427 },
+      { nivel: 4, nombre: 'Alcorce - Córdoba', puntuacion: 469 },
+      { nivel: 0, nombre: 'Escora - Valencia', puntuacion: 281 },
+      { nivel: 4, nombre: 'Altés - Algeciras', puntuacion: 178 },
+      { nivel: 4, nombre: 'ACD Alayos - Granada', puntuacion: 399 },
+      { nivel: 3, nombre: 'Peñavera - Oviedo', puntuacion: 193 },
+      { nivel: 3, nombre: 'Alaiz - Pamplona', puntuacion: 450 },
+      { nivel: 3, nombre: 'Ibaiondo - Bilbao', puntuacion: 395 },
+      { nivel: 2, nombre: 'ED Brafa - Barcelona', puntuacion: 370 }
     ];
 
     let activeData = SAMPLE_DATA.slice();
@@ -506,6 +483,11 @@
       return width;
     }
 
+    /**
+     * Calcula las dimensiones reales del conjunto de barras (independientemente de si las barras
+     * opuestas son iguales o desiguales), compara su relación de aspecto con la imagen de fondo
+     * y escala/centra la gráfica para inscribirla en CHART_MARGIN_FACTOR del eje limitante.
+     */
     function fitChartToBackgroundGeometry(chartG, barsG) {
       const hasSolidBg = Boolean(SOLID_BACKGROUNDS[currentBgMode]);
       const imgDims = (!hasSolidBg && currentImageDims && currentImageDims.width && currentImageDims.height)
@@ -521,6 +503,7 @@
         .attr('viewBox', `0 0 ${vbWidth} ${vbHeight}`)
         .attr('preserveAspectRatio', 'xMidYMid meet');
 
+      // Medimos el bounding box real de las barras ya construidas
       const barsBBox = barsG.node().getBBox();
       if (!barsBBox || barsBBox.width <= 0 || barsBBox.height <= 0) {
         chartG.attr('transform', `translate(${vbWidth / 2}, ${vbHeight / 2})`);
@@ -530,6 +513,7 @@
       const barsW = barsBBox.width;
       const barsH = barsBBox.height;
 
+      // Eje limitante de la imagen: ancho si imgAspect < 1 (vertical), alto si imgAspect >= 1 (horizontal)
       const maxBoxW = vbWidth * CHART_MARGIN_FACTOR;
       const maxBoxH = vbHeight * CHART_MARGIN_FACTOR;
 
@@ -546,6 +530,7 @@
         }
       }
 
+      // Centro geométrico real de las barras (evita desplazamientos cuando una barra larga no tiene opuesta igual)
       const barsCenterX = barsBBox.x + barsW / 2;
       const barsCenterY = barsBBox.y + barsH / 2;
 
@@ -596,6 +581,8 @@
       const chartG = svg.append('g').attr('class', 'solar-chart-root');
       const barsG = chartG.append('g').attr('class', 'bars-layer');
       const labelsG = chartG.append('g').attr('class', 'labels-layer');
+
+      // Centro transparente: no se dibuja círculo negro central
 
       const arcGenerator = d3.arc()
         .innerRadius(innerRadius)
@@ -860,6 +847,7 @@
         clonedSvg.setAttribute('width', String(pdfWidth));
         clonedSvg.setAttribute('height', String(pdfHeight));
 
+        // Normalizar textos para que svg2pdf respete el centrado vertical sin desplazamientos laterales
         clonedSvg.querySelectorAll('text').forEach((txtEl) => {
           txtEl.removeAttribute('dominant-baseline');
           txtEl.setAttribute('dy', '0.35em');
