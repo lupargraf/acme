@@ -13,7 +13,7 @@
 
   <style>
     @font-face {
-      font-family: 'AbelCustom';
+      font-family: 'Abel';
       src: url('https://lupargraf.github.io/acme/Solar/Abel-Regular.ttf') format('truetype');
       font-weight: normal;
       font-style: normal;
@@ -29,7 +29,7 @@
     body {
       background-color: #000000;
       color: #ffffff;
-      font-family: 'AbelCustom', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      font-family: 'Abel', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       min-height: 100dvh;
       width: 100%;
       display: flex;
@@ -80,7 +80,7 @@
       color: #ffffff;
       border: 1.5px solid rgba(255, 255, 255, 0.45);
       padding: 6px 10px;
-      font-family: 'AbelCustom', sans-serif;
+      font-family: 'Abel', sans-serif;
       font-size: 0.95rem;
       cursor: pointer;
       outline: none;
@@ -110,7 +110,7 @@
       color: #eeeeee;
       border: 1px solid rgba(255, 255, 255, 0.3);
       padding: 6px 12px;
-      font-family: 'AbelCustom', sans-serif;
+      font-family: 'Abel', sans-serif;
       font-size: 0.92rem;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -197,7 +197,7 @@
     }
 
     .bar-label {
-      font-family: 'AbelCustom', sans-serif;
+      font-family: 'Abel', sans-serif;
       pointer-events: none;
       dominant-baseline: central;
       letter-spacing: 0.3px;
@@ -334,7 +334,7 @@
       { nivel: 3, nombre: 'Peñavera - Oviedo', puntuacion: 193 },
       { nivel: 3, nombre: 'Alaiz - Pamplona', puntuacion: 450 },
       { nivel: 3, nombre: 'Ibaiondo - Bilbao', puntuacion: 395 },
-      { nivel: 2, nombre: 'ED Brafa - Barcelona', puntuacion: 370 },
+      { nivel: 2, nombre: 'ED Brafa - Barcelona', puntuacion: 370 }
     ];
 
     let activeData = SAMPLE_DATA.slice();
@@ -473,7 +473,7 @@
     function measureSvgTextWidth(text, fontSize) {
       const tempText = svg.append('text')
         .attr('class', 'bar-label')
-        .attr('font-family', "'AbelCustom', sans-serif")
+        .attr('font-family', "'Abel', sans-serif")
         .attr('font-size', `${fontSize}px`)
         .attr('letter-spacing', '0.3px')
         .style('opacity', 0)
@@ -512,7 +512,6 @@
 
       const barsW = barsBBox.width;
       const barsH = barsBBox.height;
-      const barsAspect = barsW / barsH;
 
       // Eje limitante de la imagen: ancho si imgAspect < 1 (vertical), alto si imgAspect >= 1 (horizontal)
       const maxBoxW = vbWidth * CHART_MARGIN_FACTOR;
@@ -520,15 +519,11 @@
 
       let scale;
       if (imgAspect < 1) {
-        // Imagen vertical: tomamos el 95% del ancho como referencia principal,
-        // pero si la disposición de barras es más alta que ancha y superaría maxBoxH, ajustamos a maxBoxH.
         scale = maxBoxW / barsW;
         if (barsH * scale > maxBoxH) {
           scale = maxBoxH / barsH;
         }
       } else {
-        // Imagen horizontal: tomamos el 95% del alto como referencia principal,
-        // pero si la disposición de barras es más ancha que alta y superaría maxBoxW, ajustamos a maxBoxW.
         scale = maxBoxH / barsH;
         if (barsW * scale > maxBoxW) {
           scale = maxBoxW / barsW;
@@ -704,7 +699,7 @@
           .attr('text-anchor', textAnchor)
           .attr('dominant-baseline', 'central')
           .attr('fill', textColor)
-          .attr('font-family', "'AbelCustom', sans-serif")
+          .attr('font-family', "'Abel', sans-serif")
           .attr('font-size', `${fontSize}px`)
           .attr('letter-spacing', '0.3px')
           .text(labelText);
@@ -852,13 +847,20 @@
         clonedSvg.setAttribute('width', String(pdfWidth));
         clonedSvg.setAttribute('height', String(pdfHeight));
 
+        // Normalizar textos para que svg2pdf respete el centrado vertical sin desplazamientos laterales
+        clonedSvg.querySelectorAll('text').forEach((txtEl) => {
+          txtEl.removeAttribute('dominant-baseline');
+          txtEl.setAttribute('dy', '0.35em');
+          txtEl.setAttribute('font-family', 'Abel');
+        });
+
         const fontDataUrl = await getEmbeddedFontDataUrl();
         if (fontDataUrl) {
           const base64Font = fontDataUrl.split(',')[1];
           if (base64Font) {
             doc.addFileToVFS('Abel-Regular.ttf', base64Font);
-            doc.addFont('Abel-Regular.ttf', 'AbelCustom', 'normal');
-            doc.setFont('AbelCustom', 'normal');
+            doc.addFont('Abel-Regular.ttf', 'Abel', 'normal');
+            doc.setFont('Abel', 'normal');
           }
         }
 
