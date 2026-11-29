@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cronómetro</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Roboto+Condensed:wght@700&display=swap');
+    @import url('<unsafe_url>https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Roboto+Condensed:wght@700&display=swap'</unsafe_url>);
 
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
 
@@ -22,12 +22,10 @@
 
     .tick { position: absolute; width: 2px; height: 38px; background-color: #fff; top: 0; transform-origin: 50% 160px; opacity: 0.2; transition: opacity 0.1s linear; }
 
-    /* Ampliado a 230px para dar espacio a los segundos con decimales */
     .timer-center { position: absolute; display: flex; flex-direction: column; align-items: center; font-family: 'Roboto Condensed', sans-serif; font-weight: 700; width: 230px; }
 
     .time-display { display: flex; justify-content: space-between; align-items: center; width: 100%; }
     
-    /* Bloques con anchos específicos para mantener los separadores equidistantes */
     .time-block-hm { display: flex; flex-direction: column; align-items: center; width: 42px; }
     .time-block-s  { display: flex; flex-direction: column; align-items: center; width: 78px; }
     
@@ -85,10 +83,12 @@
 
     function updateWheel(activeIndex) {
       ticks.forEach((t, i) => {
-        if (i === activeIndex) t.style.opacity = '1';
-        else if (i === (activeIndex - 1 + 240) % 240 || i === (activeIndex + 1) % 240) t.style.opacity = '0.7';
-        else if (i === (activeIndex - 2 + 240) % 240 || i === (activeIndex + 2) % 240) t.style.opacity = '0.5';
-        else t.style.opacity = '0.2';
+        // Mantenemos encendidas desde la 0 hasta la actual (activeIndex)
+        if (i === 0 || (i <= activeIndex && activeIndex !== 0)) {
+          t.style.opacity = '1';
+        } else {
+          t.style.opacity = '0.2';
+        }
       });
     }
     updateWheel(0);
@@ -112,6 +112,8 @@
       const currentElapsed = elapsedTime + (Date.now() - startTime);
       const t = formatTime(currentElapsed);
       dom.h.innerText = t.h; dom.m.innerText = t.m; dom.s.innerText = t.s;
+      
+      // 240 rayitas. Cada cuarto de segundo (250ms) avanza una.
       updateWheel(Math.floor(currentElapsed / 250) % 240);
     }
 
@@ -143,21 +145,16 @@
       }
     });
 
-    // Funcionalidad de guardado corregida
     document.getElementById('save-btn').addEventListener('click', () => {
       const finalT = formatTime(elapsedTime).fullString;
       let textToSave = `Tiempo Final: ${finalT}\n\n`;
-      laps.forEach((lapTime, index) => {
-        textToSave += `Vuelta ${index + 1}: ${lapTime}\n`;
-      });
+      laps.forEach((lapTime, index) => { textToSave += `Vuelta ${index + 1}: ${lapTime}\n`; });
 
       const blob = new Blob([textToSave], { type: 'text/plain;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `cronometro_${new Date().toISOString().slice(0,10)}.txt`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
     });
   </script>
 </body>
