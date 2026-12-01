@@ -47,6 +47,52 @@
         .winners-column { flex: 1; display: flex; flex-direction: column; gap: 5px; }
         
         #bank-result { margin-top: 15px; padding-top: 10px; border-top: 2px solid #fff; text-align: center; font-size: 1.2rem; font-weight: bold; }
+    
+/* =========================================
+   ADAPTACIÓN EXCLUSIVA PARA MÓVILES
+   ========================================= */
+@media screen and (max-width: 768px) {
+    /* Título en una sola línea */
+    .vegas-title {
+        font-size: clamp(1.5rem, 6.5vw, 2.5rem);
+        white-space: nowrap;
+        margin: 10px 0 15px;
+    }
+    /* Distribución vertical de los elementos */
+    .game-container {
+        width: 100%;
+        max-width: none;
+        flex-direction: column;
+        align-items: stretch;
+    }
+    /* Ruleta a todo el ancho */
+    .left-side {
+        width: 100%;
+        justify-content: center;
+    }
+    .roulette-wrapper {
+        width: 100%;
+        max-width: none;
+    }
+    /* Panel de apuestas a todo el ancho */
+    .right-side {
+        width: 100%;
+        padding-left: 0;
+        box-sizing: border-box;
+    }
+    .mat-grid {
+        width: 100%;
+        box-sizing: border-box;
+    }
+    /* Resultados debajo de la ruleta y antes del panel de apuestas */
+    #winners-section {
+        order: -1;
+        width: 100%;
+        box-sizing: border-box;
+        margin-top: 15px;
+        margin-bottom: 15px;
+    }
+}
     </style>
 </head>
 <body>
