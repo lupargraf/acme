@@ -491,13 +491,7 @@ async function extraerBola() {
     fill: "forwards"
   }).finished;
 
-  // SEGUNDO MOVIMIENTO: centro -> casilla.
-  const proporcionFinal = String(numero).length === 1 ? 0.85 : 0.72;
-  const tamanoTextoFinal = Math.max(
-    24, // Tamaño mínimo legible en píxeles
-    casillaRect.width * proporcionFinal
-  );
-
+  // SEGUNDO MOVIMIENTO: centro -> casilla (manteniendo el tamaño del número durante el vuelo).
   await bola.animate([
     {
       left: `${centroX}px`,
@@ -511,7 +505,7 @@ async function extraerBola() {
       top: `${destinoY}px`,
       width: `${casillaRect.width}px`,
       height: `${casillaRect.height}px`,
-      fontSize: `${tamanoTextoFinal}px`
+      fontSize: `${tamanoTextoGrande}px`
     }
   ], {
     duration: 950,
