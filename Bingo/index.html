@@ -149,7 +149,7 @@
       pointer-events: none;
       will-change: left, top, width, height, transform;
     }
-    
+
     /* ADAPTACIÓN A TABLETS Y MÓVILES */
     @media (max-width: 850px) {
       body {
@@ -233,15 +233,15 @@
 
     <section id="zona-derecha">
       <div id="bombo-container" role="button" tabindex="0">
-  <video
-  id="bombo-video"
-  src="./Bombo/girobombo.mp4"
-  poster="./Bombo/Bombo.jpg"
-  loop
-  playsinline
-  webkit-playsinline
-  preload="auto">
-</video>
+        <video
+          id="bombo-video"
+          src="./Bombo/girobombo.mp4"
+          poster="./Bombo/Bombo.jpg"
+          loop
+          playsinline
+          webkit-playsinline
+          preload="auto">
+        </video>
       </div>
       <div class="texto-contador">Bolas extraídas: <span id="contador">0</span></div>
     </section>
@@ -295,6 +295,22 @@ for (let numero = 1; numero <= 90; numero++) {
   casilla.textContent = numero;
   tablero.appendChild(casilla);
 }
+
+// ==========================================
+// ACTUALIZAR PROPORCIÓN EN CASILLAS EXTRAÍDAS
+// ==========================================
+
+function actualizarTamanoCasillasExtraidas() {
+  const casillasExtraidas = tablero.querySelectorAll(".casilla.extraida");
+  casillasExtraidas.forEach(casilla => {
+    const proporcion = Number(casilla.dataset.proporcion);
+    if (!proporcion) return;
+    const ancho = casilla.getBoundingClientRect().width;
+    casilla.style.fontSize = `${ancho * proporcion}px`;
+  });
+}
+
+window.addEventListener("resize", actualizarTamanoCasillasExtraidas);
 
 // ==========================================
 // INICIAR EL BOMBO
@@ -469,7 +485,7 @@ async function extraerBola() {
     Math.max(125 * escala, bomboRect.width * 0.36)
   );
   const tamanoTextoGrande = diametroGrande * proporcionTexto;
-  
+
   await bola.animate([
     {
       left: `${bocaX}px`,
@@ -491,7 +507,9 @@ async function extraerBola() {
     fill: "forwards"
   }).finished;
 
-  // SEGUNDO MOVIMIENTO: centro -> casilla (manteniendo el tamaño del número durante el vuelo).
+  // SEGUNDO MOVIMIENTO: centro -> casilla (misma proporción bola/número todo el trayecto).
+  const tamanoTextoFinal = casillaRect.width * proporcionTexto;
+
   await bola.animate([
     {
       left: `${centroX}px`,
@@ -505,7 +523,7 @@ async function extraerBola() {
       top: `${destinoY}px`,
       width: `${casillaRect.width}px`,
       height: `${casillaRect.height}px`,
-      fontSize: `${tamanoTextoGrande}px`
+      fontSize: `${tamanoTextoFinal}px`
     }
   ], {
     duration: 950,
@@ -513,7 +531,9 @@ async function extraerBola() {
     fill: "forwards"
   }).finished;
 
-  // Registrar la bola en el tablero.
+  // Registrar la bola en el tablero manteniendo la misma proporción.
+  casilla.dataset.proporcion = String(proporcionTexto);
+  casilla.style.fontSize = `${tamanoTextoFinal}px`;
   casilla.classList.add("extraida");
   casilla.setAttribute("aria-label", `Número ${numero}, extraído`);
 
