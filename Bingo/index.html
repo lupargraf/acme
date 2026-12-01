@@ -136,7 +136,8 @@
       justify-content: center;
       align-items: center;
       color: #071d2c;
-      font: 800 24px/1 Arial, sans-serif;
+      font: 800 var(--tamano-numero, 24px)/1 Arial, sans-serif;
+      white-space: nowrap;
       text-shadow: 0 1px 2px rgba(255,255,255,.9);
       background:
         url("./Bombo/bola.png") center / cover no-repeat,
@@ -387,14 +388,11 @@ function detenerBombo() {
 
 function crearBolaVoladora(numero, centroX, centroY) {
   const bola = document.createElement("div");
-
   bola.id = "bola-voladora";
   bola.textContent = numero;
   bola.style.left = `${centroX}px`;
   bola.style.top = `${centroY}px`;
-
   document.body.appendChild(bola);
-
   return bola;
 }
 
@@ -456,9 +454,12 @@ async function extraerBola() {
     casillaRect.top + casillaRect.height / 2;
 
   const bola = crearBolaVoladora(numero, bocaX, bocaY);
-
   bola.style.width = `${diametroInicial}px`;
   bola.style.height = `${diametroInicial}px`;
+
+  const proporcionTexto = String(numero).length === 1 ? 0.80 : 0.56;
+  const tamanoTextoInicial = diametroInicial * proporcionTexto;
+  bola.style.setProperty("--tamano-numero", `${tamanoTextoInicial}px`);
 
   await new Promise(resolve => setTimeout(resolve, 180));
 
@@ -467,19 +468,22 @@ async function extraerBola() {
     190 * escala,
     Math.max(125 * escala, bomboRect.width * 0.36)
   );
-
+  const tamanoTextoGrande = diametroGrande * proporcionTexto;
+  
   await bola.animate([
     {
       left: `${bocaX}px`,
       top: `${bocaY}px`,
       width: `${diametroInicial}px`,
-      height: `${diametroInicial}px`
+      height: `${diametroInicial}px`,
+      fontSize: `${tamanoTextoInicial}px`
     },
     {
       left: `${centroX}px`,
       top: `${centroY}px`,
       width: `${diametroGrande}px`,
-      height: `${diametroGrande}px`
+      height: `${diametroGrande}px`,
+      fontSize: `${tamanoTextoGrande}px`
     }
   ], {
     duration: 650,
@@ -493,13 +497,15 @@ async function extraerBola() {
       left: `${centroX}px`,
       top: `${centroY}px`,
       width: `${diametroGrande}px`,
-      height: `${diametroGrande}px`
+      height: `${diametroGrande}px`,
+      fontSize: `${tamanoTextoGrande}px`
     },
     {
       left: `${destinoX}px`,
       top: `${destinoY}px`,
       width: `${casillaRect.width}px`,
-      height: `${casillaRect.height}px`
+      height: `${casillaRect.height}px`,
+      fontSize: `${casillaRect.width * proporcionTexto}px`
     }
   ], {
     duration: 950,
