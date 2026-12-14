@@ -618,9 +618,9 @@
   if (peopleSheet) {
     const pRows = peopleSheet.getDataRange().getValues();
     for (let i = 1; i &lt; pRows.length; i++) {
-      const name = String(pRows[i][0] || '').trim();
-      const active = String(pRows[i][1] || 'Sí').trim().toLowerCase();
-      const level = pRows[i][3] !== '' &amp;&amp; pRows[i][3] !== undefined ? String(pRows[i][3]).trim() : '0';
+      const level = pRows[i][0] !== '' &amp;&amp; pRows[i][0] !== undefined ? String(pRows[i][0]).trim() : '0';
+      const name = String(pRows[i][1] || '').trim();
+      const active = String(pRows[i][2] || 'Sí').trim().toLowerCase();
       if (name &amp;&amp; active !== 'no' &amp;&amp; active !== 'false') {
         const id = 'p_' + i + '_' + name.toLowerCase().replace(/[^a-z0-9]/g, '');
         people.push({ id: id, name: name, level: level });
@@ -675,12 +675,12 @@ function doPost(e) {
 
     if (payload.action === 'addPerson') {
       const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
-      peopleSheet.appendRow([payload.person.name, 'Sí', today, payload.person.level || '0']);
+      peopleSheet.appendRow([payload.person.level || '0', payload.person.name, 'Sí', today]);
     } else if (payload.action === 'updatePersonLevel') {
       const pRows = peopleSheet.getDataRange().getValues();
       for (let i = 1; i &lt; pRows.length; i++) {
-        if (String(pRows[i][0] || '').trim().toLowerCase() === String(payload.personName || '').trim().toLowerCase()) {
-          peopleSheet.getRange(i + 1, 4).setValue(payload.level || '0');
+        if (String(pRows[i][1] || '').trim().toLowerCase() === String(payload.personName || '').trim().toLowerCase()) {
+          peopleSheet.getRange(i + 1, 1).setValue(payload.level || '0');
         }
       }
     } else if (payload.action === 'addMovement') {
@@ -691,7 +691,7 @@ function doPost(e) {
     } else if (payload.action === 'deletePerson') {
       const pRows = peopleSheet.getDataRange().getValues();
       for (let i = pRows.length - 1; i &gt;= 1; i--) {
-        const name = String(pRows[i][0] || '').trim();
+        const name = String(pRows[i][1] || '').trim();
         const genId = 'p_' + i + '_' + name.toLowerCase().replace(/[^a-z0-9]/g, '');
         if (genId === payload.personId || name === payload.personName) {
           peopleSheet.deleteRow(i + 1);
@@ -700,11 +700,11 @@ function doPost(e) {
     } else if (payload.action === 'replaceAll') {
       const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
       peopleSheet.clearContents();
-      peopleSheet.appendRow(['Nombre', 'Activa', 'Creada_en', 'Nivel']);
+      peopleSheet.appendRow(['Nivel', 'Nombre', 'Activa', 'Creada_en']);
       const nameMap = {};
       (payload.people || []).forEach(p =&gt; {
         nameMap[p.id] = p.name;
-        peopleSheet.appendRow([p.name, 'Sí', today, p.level || '0']);
+        peopleSheet.appendRow([p.level || '0', p.name, 'Sí', today]);
       });
 
       movSheet.clearContents();
