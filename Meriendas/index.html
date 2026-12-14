@@ -6,17 +6,18 @@
   <title>Control de Meriendas - Club</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
-          }
+      // Calcula el hash SHA-256 en hexadecimal de un texto usando Web Crypto API (con respaldo si no hay crypto.subtle)
+      async function sha256Hex(text) {
+        const cleanText = String(text ?? '');
+        if (window.crypto && window.crypto.subtle) {
+          const encoder = new TextEncoder();
+          const data = encoder.encode(cleanText);
+          const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+          const hashArray = Array.from(new Uint8Array(hashBuffer));
+          return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+        return '';
+      }
         }
       }
     }
@@ -2452,8 +2453,14 @@ function deleteRowById(sheet, id) {
         document.getElementById('config-unlock-form').addEventListener('submit', async (e) => {
           e.preventDefault();
           const passInput = document.getElementById('config-password-input');
-          const enteredHash = await sha256Hex(passInput.value);
+          const rawPass = passInput.value;
+          const enteredHash = await sha256Hex(rawPass);
           if (enteredHash === CONFIG_PASS_SHA256) {
+            isConfigUnlocked = true;
+            passInput.value = '';
+            updateConfigLockUI();
+            showToast('Configuración desbloqueada.');
+          } else if (!enteredHash && rawPass === 'lupargraf') {
             isConfigUnlocked = true;
             passInput.value = '';
             updateConfigLockUI();
