@@ -69,6 +69,34 @@
   <!-- Toast / Notification Banner -->
   <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
+  <!-- Club Access Gate Overlay (Clave de acceso general de monitores, sin clave escrita en el HTML) -->
+  <div id="club-access-gate" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/90 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-100 animate-fade-in">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center text-2xl shadow-sm shrink-0">
+          🥪
+        </div>
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md">Acceso monitores</span>
+          <h2 class="text-xl font-black text-slate-900 mt-0.5">Control de Meriendas</h2>
+        </div>
+      </div>
+      <p class="text-sm text-slate-600 leading-relaxed mb-5">
+        Introduce la <strong>clave del club</strong> para entrar y autorizar el registro de movimientos en la hoja compartida. Solo tendrás que ponerla una vez en este navegador.
+      </p>
+      <form id="club-access-form" class="space-y-4">
+        <div>
+          <label for="club-access-token-input" class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Clave del club</label>
+          <input type="password" id="club-access-token-input" required autocomplete="current-password" placeholder="Introduce la clave..."
+            class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-300 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 outline-none text-base font-bold text-slate-900" />
+        </div>
+        <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-slate-900/15 transition cursor-pointer">
+          Entrar a la aplicación
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- Confirmation Modal -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-fade-in">
@@ -127,6 +155,45 @@
           </button>
           <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 transition shadow-sm">
             Guardar persona
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Person Modal -->
+  <div id="edit-person-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-slate-900">Cambiar datos de la persona</h3>
+        <button id="close-edit-person-modal" type="button" class="p-2 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="edit-person-form" class="space-y-4">
+        <div>
+          <label for="edit-person-name" class="block text-sm font-semibold text-slate-700 mb-1.5">Nombre y apellidos / Apodo</label>
+          <input type="text" id="edit-person-name" required
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 outline-none text-base font-semibold text-slate-900" />
+        </div>
+        <div>
+          <label for="edit-person-level" class="block text-sm font-semibold text-slate-700 mb-1.5">Nivel</label>
+          <select id="edit-person-level"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 outline-none text-base font-bold text-slate-900 cursor-pointer">
+            <option value="0">Nivel 0</option>
+            <option value="1">Nivel 1</option>
+            <option value="2">Nivel 2</option>
+            <option value="3">Nivel 3</option>
+            <option value="4">Nivel 4</option>
+          </select>
+          <p class="text-xs text-slate-500 mt-1.5">Se actualizará tanto en la ficha de Personas como en sus movimientos de Google Sheets.</p>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancel-edit-person-modal" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+            Cancelar
+          </button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-slate-900 hover:bg-slate-800 transition shadow-sm">
+            Guardar cambios
           </button>
         </div>
       </form>
@@ -290,6 +357,7 @@
                 <div class="relative">
                   <select id="mov-spent-select"
                     class="w-full appearance-none px-3.5 py-3 pr-10 rounded-xl border border-slate-300 bg-white focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 outline-none text-lg font-extrabold text-slate-900 cursor-pointer">
+                    <option value="0.00">0,00 €</option>
                     <option value="0.50">0,50 €</option>
                     <option value="1.00" selected>1,00 €</option>
                     <option value="1.50">1,50 €</option>
@@ -307,7 +375,6 @@
                   <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-500 font-bold text-base">€</span>
                 </div>
               </div>
-              <p class="text-xs text-slate-500 mt-2">Elige 0,50 € – 2,00 € u <em>Otra cantidad</em> (0,00 € si solo viene a pagar deuda).</p>
             </div>
 
             <!-- Campo PAGA -->
@@ -435,9 +502,10 @@
                 NOMBRE (Ordenado por nivel y alfabéticamente)
               </label>
               <div class="flex items-center gap-1.5">
-                <label for="profile-level-select" class="text-xs font-bold text-slate-500">Nivel:</label>
-                <select id="profile-level-select"
+                <label for="profile-level-filter" class="text-xs font-bold text-slate-500">Filtrar nivel:</label>
+                <select id="profile-level-filter"
                   class="px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-xs font-extrabold text-slate-900 outline-none focus:border-slate-900 cursor-pointer">
+                  <option value="all">Todos</option>
                   <option value="0">Nivel 0</option>
                   <option value="1">Nivel 1</option>
                   <option value="2">Nivel 2</option>
@@ -454,11 +522,15 @@
               </div>
             </div>
             <div class="mt-3 flex flex-wrap items-center gap-2">
-              <button type="button" id="profile-quick-add-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition">
+              <button type="button" id="profile-quick-add-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition cursor-pointer">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4"/></svg>
                 Añadir apunte a esta persona
               </button>
-              <button type="button" id="profile-delete-person-btn" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-red-600 hover:bg-red-50 transition">
+              <button type="button" id="profile-edit-person-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                Cambiar datos de la persona
+              </button>
+              <button type="button" id="profile-delete-person-btn" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-red-600 hover:bg-red-50 transition cursor-pointer">
                 Eliminar persona
               </button>
             </div>
@@ -595,46 +667,48 @@
           </button>
         </div>
 
-      <!-- Google Sheets Connection Panel -->
-      <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-5 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md mb-1">Base de datos compartida</span>
-            <h3 class="text-lg font-extrabold text-slate-900">Conexión con Google Sheets (para todo el equipo)</h3>
-            <p class="text-sm text-slate-600">Conecta vuestra hoja de Google Drive para que todos los monitores y responsables compartan los mismos datos en tiempo real.</p>
+        <!-- Google Sheets Connection Panel -->
+        <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md mb-1">Base de datos compartida</span>
+              <h3 class="text-lg font-extrabold text-slate-900">Conexión con Google Sheets (para todo el equipo)</h3>
+              <p class="text-sm text-slate-600">Conecta vuestra hoja de Google Drive para que todos los monitores y responsables compartan los mismos datos en tiempo real.</p>
+            </div>
+            <span id="gsheets-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800">Sin conectar (modo local)</span>
           </div>
-          <span id="gsheets-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800">Sin conectar (modo local)</span>
-        </div>
 
-        <div class="flex flex-col sm:flex-row gap-2">
-          <input type="url" id="cloud-endpoint-input" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-            class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono outline-none focus:border-slate-900" />
-          <div class="flex gap-2">
-            <button type="button" id="save-cloud-url-btn" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold hover:bg-slate-800 transition shrink-0">
-              Guardar y conectar
-            </button>
-            <button type="button" id="sync-now-btn" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold hover:bg-emerald-700 transition shrink-0">
-              Sincronizar ahora
-            </button>
-          </div>
-        </div>
-
-        <details class="group rounded-xl border border-slate-200 bg-slate-50/70">
-          <summary class="px-4 py-3 text-xs sm:text-sm font-bold text-slate-800 cursor-pointer flex items-center justify-between select-none">
-            <span>📋 Ver guía y código para conectar Google Sheets (Nivel entre Fecha y Persona)</span>
-            <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
-          </summary>
-          <div class="px-4 pb-4 pt-1 text-xs text-slate-700 space-y-3 border-t border-slate-200/70">
-            <ol class="list-decimal list-inside space-y-1.5 leading-relaxed">
-              <li>En tu hoja de <strong>Google Sheets</strong>, ve a <strong>Extensiones → Apps Script</strong>.</li>
-              <li>Borra el código por defecto y pega este código completo (ajustado a <code>ID, Fecha, Nivel, Persona, Gasta, Paga, Neto, Monitor, Nota</code>):</li>
-            </ol>
-
-            <div class="relative">
-              <button type="button" id="copy-gas-code-btn" class="absolute top-2.5 right-2.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold hover:bg-slate-700 transition shadow-xs">
-                Copiar código
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="url" id="cloud-endpoint-input" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+              class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono outline-none focus:border-slate-900" />
+            <div class="flex gap-2">
+              <button type="button" id="save-cloud-url-btn" class="px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold hover:bg-slate-800 transition shrink-0">
+                Guardar y conectar
               </button>
-              <pre id="gas-code-block" class="p-3.5 pt-10 sm:pt-3.5 rounded-xl bg-slate-900 text-slate-100 text-[11px] font-mono overflow-x-auto leading-relaxed">function doGet(e) {
+              <button type="button" id="sync-now-btn" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold hover:bg-emerald-700 transition shrink-0">
+                Sincronizar ahora
+              </button>
+            </div>
+          </div>
+
+          <details class="group rounded-xl border border-slate-200 bg-slate-50/70">
+            <summary class="px-4 py-3 text-xs sm:text-sm font-bold text-slate-800 cursor-pointer flex items-center justify-between select-none">
+              <span>📋 Ver guía y código para conectar Google Sheets (Nivel entre Fecha y Persona)</span>
+              <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+            </summary>
+            <div class="px-4 pb-4 pt-1 text-xs text-slate-700 space-y-3 border-t border-slate-200/70">
+              <ol class="list-decimal list-inside space-y-1.5 leading-relaxed">
+                <li>En tu hoja de <strong>Google Sheets</strong>, ve a <strong>Extensiones → Apps Script</strong>.</li>
+                <li>Borra el código por defecto y pega este código completo (ajustado a <code>ID, Fecha, Nivel, Persona, Gasta, Paga, Neto, Monitor, Nota</code>):</li>
+              </ol>
+
+              <div class="relative">
+                <button type="button" id="copy-gas-code-btn" class="absolute top-2.5 right-2.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold hover:bg-slate-700 transition shadow-xs">
+                  Copiar código
+                </button>
+                <pre id="gas-code-block" class="p-3.5 pt-10 sm:pt-3.5 rounded-xl bg-slate-900 text-slate-100 text-[11px] font-mono overflow-x-auto leading-relaxed">const CLUB_TOKEN = 'PON_AQUI_LA_CLAVE_DEL_CLUB';
+
+function doGet(e) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const peopleSheet = ss.getSheetByName('Personas');
   const movSheet = ss.getSheetByName('Movimientos');
@@ -648,7 +722,8 @@
       const level = pRows[i][0] !== '' &amp;&amp; pRows[i][0] !== undefined ? String(pRows[i][0]).trim() : '0';
       const name = String(pRows[i][1] || '').trim();
       const active = String(pRows[i][2] || 'Sí').trim().toLowerCase();
-      if (name &amp;&amp; active !== 'no' &amp;&amp; active !== 'false') {
+      if (!name || name.toLowerCase() === 'sí' || name.toLowerCase() === 'si' || name.toLowerCase() === 'no') continue;
+      if (active !== 'no' &amp;&amp; active !== 'false') {
         const id = 'p_' + i + '_' + name.toLowerCase().replace(/[^a-z0-9]/g, '');
         people.push({ id: id, name: name, level: level });
         nameToId[name.toLowerCase()] = id;
@@ -697,20 +772,41 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
+    const payload = JSON.parse(e.postData.contents);
+    if (!payload || payload.token !== CLUB_TOKEN) {
+      return ContentService
+        .createTextOutput(JSON.stringify({ ok: false, error: 'No autorizado' }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const peopleSheet = ss.getSheetByName('Personas');
     const movSheet = ss.getSheetByName('Movimientos');
-    const payload = JSON.parse(e.postData.contents);
 
     if (payload.action === 'addPerson') {
       const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
       peopleSheet.appendRow([payload.person.level || '0', payload.person.name, 'Sí', today]);
 
-    } else if (payload.action === 'updatePersonLevel') {
-      const pRows = peopleSheet.getDataRange().getValues();
-      for (let i = 1; i &lt; pRows.length; i++) {
-        if (String(pRows[i][1] || '').trim().toLowerCase() === String(payload.personName || '').trim().toLowerCase()) {
-          peopleSheet.getRange(i + 1, 1).setValue(payload.level || '0');
+    } else if (payload.action === 'updatePerson') {
+      const oldNameLower = String(payload.oldName || '').trim().toLowerCase();
+      const newName = String(payload.newName || '').trim();
+      const newLevel = String(payload.newLevel || '0').trim();
+      if (peopleSheet &amp;&amp; oldNameLower &amp;&amp; newName) {
+        const pRows = peopleSheet.getDataRange().getValues();
+        for (let i = 1; i &lt; pRows.length; i++) {
+          if (String(pRows[i][1] || '').trim().toLowerCase() === oldNameLower) {
+            peopleSheet.getRange(i + 1, 1).setValue(newLevel);
+            peopleSheet.getRange(i + 1, 2).setValue(newName);
+          }
+        }
+      }
+      if (movSheet &amp;&amp; oldNameLower &amp;&amp; newName) {
+        const mRows = movSheet.getDataRange().getValues();
+        for (let i = 1; i &lt; mRows.length; i++) {
+          if (String(mRows[i][3] || '').trim().toLowerCase() === oldNameLower) {
+            movSheet.getRange(i + 1, 3).setValue(newLevel);
+            movSheet.getRange(i + 1, 4).setValue(newName);
+          }
         }
       }
 
@@ -736,38 +832,10 @@ function doPost(e) {
       for (let i = pRows.length - 1; i &gt;= 1; i--) {
         const name = String(pRows[i][1] || '').trim();
         const genId = 'p_' + i + '_' + name.toLowerCase().replace(/[^a-z0-9]/g, '');
-        if (genId === payload.personId || name === payload.personName) {
+        if (genId === payload.personId || name.toLowerCase() === String(payload.personName || '').trim().toLowerCase()) {
           peopleSheet.deleteRow(i + 1);
         }
       }
-
-    } else if (payload.action === 'replaceAll') {
-      const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
-      peopleSheet.clearContents();
-      peopleSheet.appendRow(['Nivel', 'Nombre', 'Activa', 'Creada_en']);
-      const nameMap = {};
-      const levelMap = {};
-      (payload.people || []).forEach(p =&gt; {
-        nameMap[p.id] = p.name;
-        levelMap[p.id] = p.level || '0';
-        peopleSheet.appendRow([p.level || '0', p.name, 'Sí', today]);
-      });
-
-      movSheet.clearContents();
-      movSheet.appendRow(['ID', 'Fecha', 'Nivel', 'Persona', 'Gasta', 'Paga', 'Neto', 'Monitor', 'Nota']);
-      (payload.movements || []).forEach(m =&gt; {
-        movSheet.appendRow([
-          m.id,
-          m.date,
-          m.level || levelMap[m.personId] || '0',
-          nameMap[m.personId] || '',
-          m.spent || 0,
-          m.paid || 0,
-          m.amount || 0,
-          m.recorder || '',
-          m.note || ''
-        ]);
-      });
     }
 
     return ContentService
@@ -791,85 +859,88 @@ function deleteRowById(sheet, id) {
     if (String(data[i][0]) === String(id)) sheet.deleteRow(i + 1);
   }
 }</pre>
-            </div>
+              </div>
 
-            <ol start="3" class="list-decimal list-inside space-y-1.5 leading-relaxed">
-              <li>Guarda el script (<code>⌘+S</code>) y ve a <strong>Implementar → Gestionar implementaciones</strong>.</li>
-              <li>Edita la implementación activa (icono del lápiz), elige <strong>Versión: Nueva versión</strong> y pulsa <strong>Implementar</strong>.</li>
+              <ol start="3" class="list-decimal list-inside space-y-1.5 leading-relaxed">
+                <li>Guarda el script (<code>⌘+S</code>) y ve a <strong>Implementar → Gestionar implementaciones</strong>.</li>
+                <li>Edita la implementación activa (icono del lápiz), elige <strong>Versión: Nueva versión</strong> y pulsa <strong>Implementar</strong>.</li>
+              </ol>
+            </div>
+          </details>
+        </div>
+
+        <!-- Importer from Numbers / CSV -->
+        <div id="importer-section" class="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-5 sm:p-6 space-y-4">
+          <div>
+            <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-md mb-1">Migración rápida</span>
+            <h3 class="text-lg font-extrabold text-slate-900">Importar desde Apple Numbers o CSV</h3>
+            <p class="text-sm text-slate-600">Trae todos los nombres, niveles (0-4) y el histórico de vuestra tabla actual en segundos.</p>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 text-xs text-slate-700 space-y-1.5">
+            <p class="font-bold text-slate-900">¿Cómo pasar los datos desde <code>Meriendas club.numbers</code>?</p>
+            <ol class="list-decimal list-inside space-y-1">
+              <li>Abre tu archivo en <strong>Numbers</strong>, selecciona toda la tabla (con la fila de totales diarios, la columna de <strong>Nivel 0-4</strong>, <strong>Nombre</strong>, <strong>Total</strong> y todas las columnas de fechas) y pulsa <strong>Copiar (⌘+C)</strong>.</li>
+              <li>Pega directamente en el recuadro de abajo (<strong>⌘+V</strong>). Se omite automáticamente la fila de totales diarios y la columna de total acumulado.</li>
+              <li>Comprueba si quieres invertir signos al importar.</li>
             </ol>
           </div>
-        </details>
-      </div>
 
-      <!-- Importer from Numbers / CSV -->
-      <div id="importer-section" class="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-5 sm:p-6 space-y-4">
-        <div>
-          <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-md mb-1">Migración rápida</span>
-          <h3 class="text-lg font-extrabold text-slate-900">Importar desde Apple Numbers o CSV</h3>
-          <p class="text-sm text-slate-600">Trae todos los nombres, niveles (0-4) y el histórico de vuestra tabla actual en segundos.</p>
-        </div>
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                <span>Subir archivo .CSV</span>
+                <input type="file" id="csv-file-input" accept=".csv,.tsv,.txt" class="hidden" />
+              </label>
+              <span class="text-xs text-slate-400">o pega las celdas copiadas de Numbers abajo:</span>
+            </div>
 
-        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 text-xs text-slate-700 space-y-1.5">
-          <p class="font-bold text-slate-900">¿Cómo pasar los datos desde <code>Meriendas club.numbers</code>?</p>
-          <ol class="list-decimal list-inside space-y-1">
-            <li>Abre tu archivo en <strong>Numbers</strong>, selecciona toda la tabla (con la fila de totales diarios, la columna de <strong>Nivel 0-4</strong>, <strong>Nombre</strong>, <strong>Total</strong> y todas las columnas de fechas) y pulsa <strong>Copiar (⌘+C)</strong>.</li>
-            <li>Pega directamente en el recuadro de abajo (<strong>⌘+V</strong>). Se omite automáticamente la fila de totales diarios y la columna de total acumulado.</li>
-            <li>Comprueba si quieres invertir signos al importar.</li>
-          </ol>
-        </div>
+            <textarea id="import-raw-textarea" rows="5" placeholder="Pega aquí las celdas copiadas desde Numbers..."
+              class="w-full p-3.5 rounded-xl border border-slate-300 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 outline-none text-xs font-mono text-slate-800"></textarea>
 
-        <div class="space-y-3">
-          <div class="flex flex-wrap items-center gap-3">
-            <label class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer transition">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-              <span>Subir archivo .CSV</span>
-              <input type="file" id="csv-file-input" accept=".csv,.tsv,.txt" class="hidden" />
-            </label>
-            <span class="text-xs text-slate-400">o pega las celdas copiadas de Numbers abajo:</span>
-          </div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+              <label class="inline-flex items-start gap-2.5 cursor-pointer select-none">
+                <input type="checkbox" id="invert-signs-checkbox" checked class="mt-0.5 w-4 h-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
+                <span class="text-xs text-slate-700">
+                  <strong>Invertir signos al importar</strong> (Recomendado si en tu Numbers antiguo ponías en <em>negativo</em> lo que pagaban de más y en <em>positivo</em> lo que debían).
+                </span>
+              </label>
 
-          <textarea id="import-raw-textarea" rows="5" placeholder="Pega aquí las celdas copiadas desde Numbers..."
-            class="w-full p-3.5 rounded-xl border border-slate-300 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 outline-none text-xs font-mono text-slate-800"></textarea>
-
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-            <label class="inline-flex items-start gap-2.5 cursor-pointer select-none">
-              <input type="checkbox" id="invert-signs-checkbox" checked class="mt-0.5 w-4 h-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
-              <span class="text-xs text-slate-700">
-                <strong>Invertir signos al importar</strong> (Recomendado si en tu Numbers antiguo ponías en <em>negativo</em> lo que pagaban de más y en <em>positivo</em> lo que debían).
-              </span>
-            </label>
-
-            <div class="flex items-center gap-2 shrink-0">
-              <select id="import-mode-select" class="px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-white">
-                <option value="replace">Reemplazar datos actuales</option>
-                <option value="merge">Añadir a los existentes</option>
-              </select>
-              <button type="button" id="run-import-btn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition shadow-xs">
-                Procesar e importar
-              </button>
+              <div class="flex items-center gap-2 shrink-0">
+                <select id="import-mode-select" class="px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-white">
+                  <option value="replace">Reemplazar datos actuales</option>
+                  <option value="merge">Añadir a los existentes</option>
+                </select>
+                <button type="button" id="run-import-btn" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition shadow-xs">
+                  Procesar e importar
+                </button>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Backup / Export -->
-      <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h3 class="text-base font-extrabold text-slate-900">Copia de seguridad y exportación</h3>
-          <p class="text-xs text-slate-500 mt-1">Descarga todo el histórico en CSV (para abrir en Numbers/Excel) o en JSON.</p>
+        <!-- Backup / Export -->
+        <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">Copia de seguridad, sesión y exportación</h3>
+            <p class="text-xs text-slate-500 mt-1">Descarga todo el histórico en CSV/JSON o cierra la sesión de este dispositivo.</p>
+          </div>
+          <div class="flex flex-wrap gap-2.5">
+            <button type="button" id="export-csv-btn" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+              Descargar histórico (.CSV)
+            </button>
+            <button type="button" id="export-json-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+              Copia completa (.JSON)
+            </button>
+            <button type="button" id="logout-club-token-btn" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition">
+              Cerrar clave del club
+            </button>
+            <button type="button" id="reset-all-btn" class="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition">
+              Borrar todo
+            </button>
+          </div>
         </div>
-        <div class="flex flex-wrap gap-2.5">
-          <button type="button" id="export-csv-btn" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
-            Descargar histórico (.CSV)
-          </button>
-          <button type="button" id="export-json-btn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
-            Copia completa (.JSON)
-          </button>
-          <button type="button" id="reset-all-btn" class="px-4 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition">
-            Borrar todo
-          </button>
-        </div>
-      </div>
       </div>
     </section>
 
@@ -888,8 +959,10 @@ function deleteRowById(sheet, id) {
       const RECORDER_KEY = 'club_meriendas_active_recorder';
       const RECORDERS_LIST_KEY = 'club_meriendas_recorders_list';
       const CLOUD_URL_KEY = 'club_meriendas_gsheets_url';
+      const CLUB_TOKEN_KEY = 'club_meriendas_access_token';
       const DEFAULT_CLOUD_URL = 'https://script.google.com/macros/s/AKfycbzNq7n5PonMTC8S08dlGlObm2IFv0ItSnnGFtxo4hgy1LTsFRXOSIH1XVl7bkCOqSJ6eA/exec';
-      const CONFIG_PASSCODE = 'lupargraf';
+      // Huella SHA-256 de la contraseña maestra de configuración (no reversible)
+      const CONFIG_PASS_SHA256 = '872830a0090935cf467a8a3d8033827a738b6511b9302aa3a561e69148b8d7a6';
 
       // Lista inicial de responsables que pueden anotar movimientos
       const PRESET_RECORDERS = [
@@ -913,6 +986,7 @@ function deleteRowById(sheet, id) {
       let savedRecorders = [];
       let currentTab = 'register';
       let selectedProfilePersonId = null;
+      let profileLevelFilter = 'all';
       let lastSavedPersonId = null;
       let currentBalanceFilter = 'all';
       let currentLevelFilter = 'all';
@@ -921,7 +995,26 @@ function deleteRowById(sheet, id) {
       if (savedCloudUrl === null) {
         localStorage.setItem(CLOUD_URL_KEY, DEFAULT_CLOUD_URL);
       }
+      let clubAccessToken = localStorage.getItem(CLUB_TOKEN_KEY) || '';
       let isConfigUnlocked = false;
+
+      // Calcula el hash SHA-256 en hexadecimal de un texto usando Web Crypto API
+      async function sha256Hex(text) {
+        const encoder = new TextEncoder();
+        const data = encoder.encode(text);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+
+      // Muestra u oculta la pantalla de acceso inicial del club
+      function updateClubAccessGateUI() {
+        const gate = document.getElementById('club-access-gate');
+        if (!gate) return;
+        const hasToken = Boolean(clubAccessToken && clubAccessToken.trim() !== '');
+        gate.classList.toggle('hidden', hasToken);
+        gate.classList.toggle('flex', !hasToken);
+      }
 
       // Actualiza la visibilidad del bloque protegido de configuración
       function updateConfigLockUI() {
@@ -1180,15 +1273,19 @@ function deleteRowById(sheet, id) {
         return false;
       }
 
-      // Envía acciones (añadir/borrar/actualizar) a Google Sheets
+      // Envía acciones (añadir/borrar/actualizar) a Google Sheets con el token del monitor
       async function postToGoogleSheets(payload) {
         if (!cloudSyncUrl) return;
         try {
+          const signedPayload = {
+            ...payload,
+            token: clubAccessToken
+          };
           await fetch(cloudSyncUrl, {
             method: 'POST',
             mode: 'no-cors',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(signedPayload)
           });
         } catch (err) {
           console.error('Error enviando a Google Sheets:', err);
@@ -1417,7 +1514,8 @@ function deleteRowById(sheet, id) {
           return;
         }
         hiddenInput.value = person.id;
-        searchInput.value = `[N${normalizeLevel(person.level)}] ${person.name}`;
+        // Mostrar solo el nombre limpio sin corchetes para que al reabrir el desplegable lo reconozca
+        searchInput.value = person.name;
         updateSelectedPersonBalancePreview();
       }
 
@@ -1521,37 +1619,40 @@ function deleteRowById(sheet, id) {
       }
 
       function renderProfileTab() {
-        const sorted = getSortedPeople();
+        const allSorted = getSortedPeople();
         const select = document.getElementById('profile-person-select');
         const tbody = document.getElementById('profile-history-tbody');
         const countEl = document.getElementById('profile-mov-count');
         const balAmountEl = document.getElementById('profile-balance-amount');
         const balLabelEl = document.getElementById('profile-balance-label');
         const balBoxEl = document.getElementById('profile-balance-box');
-        const profileLevelSel = document.getElementById('profile-level-select');
+        const profileLevelFilterSel = document.getElementById('profile-level-filter');
 
-        if (sorted.length === 0) {
-          select.innerHTML = `<option value="">Sin personas registradas</option>`;
+        if (profileLevelFilterSel) {
+          profileLevelFilterSel.value = profileLevelFilter;
+        }
+
+        const filteredSorted = profileLevelFilter === 'all'
+          ? allSorted
+          : allSorted.filter(p => normalizeLevel(p.level) === profileLevelFilter);
+
+        if (filteredSorted.length === 0) {
+          select.innerHTML = `<option value="">${allSorted.length === 0 ? 'Sin personas registradas' : 'Sin personas en este nivel'}</option>`;
           balAmountEl.textContent = '0,00 €';
           balAmountEl.className = 'text-3xl sm:text-4xl font-black tracking-tight mt-1 text-slate-400';
-          balLabelEl.textContent = 'Añade una persona';
+          balLabelEl.textContent = allSorted.length === 0 ? 'Añade una persona' : 'Cambia el filtro de nivel';
           balLabelEl.className = 'inline-flex items-center w-fit mt-2 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-500';
           balBoxEl.className = 'md:w-72 rounded-2xl p-5 border-2 border-slate-200 bg-slate-50 flex flex-col justify-center';
           countEl.textContent = '0 movimientos';
-          tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-sm text-slate-400">No hay personas todavía. Usa el botón "+ Nueva persona" en Registrar.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-sm text-slate-400">No hay personas visibles con el filtro seleccionado.</td></tr>`;
           return;
         }
 
-        if (!selectedProfilePersonId || !sorted.some(p => p.id === selectedProfilePersonId)) {
-          selectedProfilePersonId = sorted[0].id;
+        if (!selectedProfilePersonId || !filteredSorted.some(p => p.id === selectedProfilePersonId)) {
+          selectedProfilePersonId = filteredSorted[0].id;
         }
 
-        const currentPerson = sorted.find(p => p.id === selectedProfilePersonId);
-        if (profileLevelSel && currentPerson) {
-          profileLevelSel.value = normalizeLevel(currentPerson.level);
-        }
-
-        select.innerHTML = sorted.map(p => {
+        select.innerHTML = filteredSorted.map(p => {
           const bal = getPersonBalance(p.id);
           const lvl = normalizeLevel(p.level);
           return `<option value="${p.id}" ${p.id === selectedProfilePersonId ? 'selected' : ''}>[Nivel ${lvl}] ${escapeHTML(p.name)} (${formatEuro(bal)})</option>`;
@@ -1731,20 +1832,41 @@ function deleteRowById(sheet, id) {
         return newPerson;
       }
 
-      function updatePersonLevel(personId, newLevel) {
+      function updatePersonData(personId, newRawName, newLevel) {
         const person = state.people.find(p => p.id === personId);
         if (!person) return;
+        const cleanNewName = newRawName.trim().replace(/\s+/g, ' ');
+        if (!cleanNewName) {
+          showToast('El nombre no puede quedar vacío.', 'error');
+          return;
+        }
+        const duplicate = state.people.find(p => p.id !== personId && p.name.toLowerCase() === cleanNewName.toLowerCase());
+        if (duplicate) {
+          showToast(`Ya existe otra persona llamada "${duplicate.name}".`, 'error');
+          return;
+        }
+
+        const oldName = person.name;
         const cleanLevel = normalizeLevel(newLevel);
+        person.name = cleanNewName;
         person.level = cleanLevel;
+
+        state.movements.forEach(m => {
+          if (m.personId === personId) {
+            m.level = cleanLevel;
+          }
+        });
+
         saveLocalState();
         postToGoogleSheets({
-          action: 'updatePersonLevel',
+          action: 'updatePerson',
           personId: person.id,
-          personName: person.name,
-          level: cleanLevel
+          oldName: oldName,
+          newName: cleanNewName,
+          newLevel: cleanLevel
         });
         renderAll();
-        showToast(`Nivel de ${person.name} actualizado a Nivel ${cleanLevel}.`);
+        showToast(`Datos actualizados: ${cleanNewName} (Nivel ${cleanLevel}).`);
       }
 
       function handleMovementSubmit(e) {
@@ -2090,10 +2212,44 @@ function deleteRowById(sheet, id) {
         newPersonInput.value = '';
       }
 
+      const editPersonModal = document.getElementById('edit-person-modal');
+      const editPersonNameInput = document.getElementById('edit-person-name');
+      const editPersonLevelSelect = document.getElementById('edit-person-level');
+
+      function openEditPersonModal(personId) {
+        const person = state.people.find(p => p.id === personId);
+        if (!person) return;
+        editPersonNameInput.value = person.name;
+        editPersonLevelSelect.value = normalizeLevel(person.level);
+        editPersonModal.classList.remove('hidden');
+        editPersonModal.classList.add('flex');
+        setTimeout(() => editPersonNameInput.focus(), 50);
+      }
+
+      function closeEditPersonModal() {
+        editPersonModal.classList.add('hidden');
+        editPersonModal.classList.remove('flex');
+      }
+
       function initEvents() {
         const todayISO = getTodayISO();
         document.getElementById('mov-date').value = todayISO;
         document.getElementById('today-badge').textContent = `Hoy: ${formatDateES(todayISO)}`;
+
+        document.getElementById('club-access-form').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const tokenInput = document.getElementById('club-access-token-input');
+          const val = tokenInput.value.trim();
+          if (!val) return;
+          clubAccessToken = val;
+          localStorage.setItem(CLUB_TOKEN_KEY, val);
+          tokenInput.value = '';
+          updateClubAccessGateUI();
+          showToast('Clave del club guardada en este navegador.');
+          if (cloudSyncUrl) {
+            await fetchFromGoogleSheets();
+          }
+        });
 
         document.querySelectorAll('.nav-tab').forEach(btn => {
           btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -2141,7 +2297,16 @@ function deleteRowById(sheet, id) {
         const toggleBtn = document.getElementById('toggle-person-dropdown');
 
         searchInput.addEventListener('focus', () => {
-          renderPersonDropdown(searchInput.value);
+          const currentSelectedId = document.getElementById('mov-person-id').value;
+          const filterQuery = currentSelectedId ? '' : searchInput.value;
+          renderPersonDropdown(filterQuery);
+          dropdownList.classList.remove('hidden');
+        });
+
+        searchInput.addEventListener('click', () => {
+          const currentSelectedId = document.getElementById('mov-person-id').value;
+          const filterQuery = currentSelectedId ? '' : searchInput.value;
+          renderPersonDropdown(filterQuery);
           dropdownList.classList.remove('hidden');
         });
 
@@ -2222,10 +2387,25 @@ function deleteRowById(sheet, id) {
           renderProfileTab();
         });
 
-        document.getElementById('profile-level-select').addEventListener('change', (e) => {
+        document.getElementById('profile-level-filter').addEventListener('change', (e) => {
+          profileLevelFilter = e.target.value;
+          renderProfileTab();
+        });
+
+        document.getElementById('profile-edit-person-btn').addEventListener('click', () => {
           if (selectedProfilePersonId) {
-            updatePersonLevel(selectedProfilePersonId, e.target.value);
+            openEditPersonModal(selectedProfilePersonId);
           }
+        });
+
+        document.getElementById('close-edit-person-modal').addEventListener('click', closeEditPersonModal);
+        document.getElementById('cancel-edit-person-modal').addEventListener('click', closeEditPersonModal);
+
+        document.getElementById('edit-person-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!selectedProfilePersonId) return;
+          updatePersonData(selectedProfilePersonId, editPersonNameInput.value, editPersonLevelSelect.value);
+          closeEditPersonModal();
         });
 
         document.getElementById('profile-quick-add-btn').addEventListener('click', () => {
@@ -2269,10 +2449,11 @@ function deleteRowById(sheet, id) {
 
         document.getElementById('summary-search-input').addEventListener('input', renderSummaryTab);
 
-        document.getElementById('config-unlock-form').addEventListener('submit', (e) => {
+        document.getElementById('config-unlock-form').addEventListener('submit', async (e) => {
           e.preventDefault();
           const passInput = document.getElementById('config-password-input');
-          if (passInput.value === CONFIG_PASSCODE) {
+          const enteredHash = await sha256Hex(passInput.value);
+          if (enteredHash === CONFIG_PASS_SHA256) {
             isConfigUnlocked = true;
             passInput.value = '';
             updateConfigLockUI();
@@ -2357,6 +2538,13 @@ function deleteRowById(sheet, id) {
         document.getElementById('export-csv-btn').addEventListener('click', exportCSV);
         document.getElementById('export-json-btn').addEventListener('click', exportJSON);
 
+        document.getElementById('logout-club-token-btn').addEventListener('click', () => {
+          clubAccessToken = '';
+          localStorage.removeItem(CLUB_TOKEN_KEY);
+          updateClubAccessGateUI();
+          showToast('Clave del club cerrada en este navegador.', 'info');
+        });
+
         document.getElementById('reset-all-btn').addEventListener('click', async () => {
           const ok = await showConfirmModal(
             'Borrar todos los datos',
@@ -2374,6 +2562,7 @@ function deleteRowById(sheet, id) {
 
       document.addEventListener('DOMContentLoaded', async () => {
         try {
+          updateClubAccessGateUI();
           updateConfigLockUI();
           loadInitialState();
           initEvents();
