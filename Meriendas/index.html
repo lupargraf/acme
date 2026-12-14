@@ -28,7 +28,6 @@
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
     }
-    /* Custom scrollbar for clean tables */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -67,10 +66,10 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Toast / Notification Banner (Replaces alert) -->
+  <!-- Toast / Notification Banner -->
   <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Confirmation Modal (Replaces confirm) -->
+  <!-- Confirmation Modal -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 animate-fade-in">
       <div class="flex items-start gap-3 mb-4">
@@ -109,7 +108,18 @@
           <label for="new-person-name" class="block text-sm font-semibold text-slate-700 mb-1.5">Nombre y apellidos / Apodo</label>
           <input type="text" id="new-person-name" placeholder="Ej. Laura Gómez" required
             class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 outline-none text-base" />
-          <p class="text-xs text-slate-500 mt-1.5">Se añadirá al listado general y quedará seleccionado automáticamente.</p>
+        </div>
+        <div>
+          <label for="new-person-level" class="block text-sm font-semibold text-slate-700 mb-1.5">Nivel</label>
+          <select id="new-person-level"
+            class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 outline-none text-base font-bold text-slate-900 cursor-pointer">
+            <option value="0">Nivel 0</option>
+            <option value="1">Nivel 1</option>
+            <option value="2">Nivel 2</option>
+            <option value="3">Nivel 3</option>
+            <option value="4">Nivel 4</option>
+          </select>
+          <p class="text-xs text-slate-500 mt-1.5">Se añadirá al listado ordenado por nivel y alfabéticamente.</p>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" id="cancel-person-modal" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
@@ -184,7 +194,7 @@
   <!-- Main Content Area -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
 
-    <!-- Sample Data Banner (shown when sample data is active) -->
+    <!-- Sample Data Banner -->
     <div id="sample-data-banner" class="hidden mb-6 bg-blue-50 border border-blue-200 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
       <div class="flex items-start gap-3">
         <div class="p-2 bg-blue-100 text-blue-700 rounded-xl shrink-0 mt-0.5">
@@ -221,14 +231,12 @@
         <form id="movement-form" class="space-y-5">
           <!-- Row 1: Fecha + Persona -->
           <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
-            <!-- Fecha -->
             <div class="sm:col-span-4">
               <label for="mov-date" class="block text-sm font-bold text-slate-700 mb-1.5">Fecha</label>
               <input type="date" id="mov-date" required
                 class="w-full px-3.5 py-3 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 outline-none text-base font-medium text-slate-900" />
             </div>
 
-            <!-- Persona + Botón Nueva Persona -->
             <div class="sm:col-span-8">
               <div class="flex items-center justify-between mb-1.5">
                 <label for="mov-person-search" class="block text-sm font-bold text-slate-700">Persona</label>
@@ -237,8 +245,7 @@
                   Nueva persona
                 </button>
               </div>
-              
-              <!-- Searchable Person Selector -->
+
               <div class="relative" id="person-combobox">
                 <div class="relative">
                   <input type="text" id="mov-person-search" autocomplete="off" placeholder="Escribe o selecciona un nombre..."
@@ -248,13 +255,10 @@
                   </button>
                 </div>
                 <input type="hidden" id="mov-person-id" required />
-                
-                <!-- Dropdown List -->
-                <div id="person-dropdown-list" class="hidden absolute z-20 mt-1.5 w-full max-h-60 overflow-y-auto bg-white rounded-xl shadow-xl border border-slate-200 divide-y divide-slate-100">
-                  <!-- Populated by JS -->
-                </div>
+
+                <div id="person-dropdown-list" class="hidden absolute z-20 mt-1.5 w-full max-h-60 overflow-y-auto bg-white rounded-xl shadow-xl border border-slate-200 divide-y divide-slate-100"></div>
               </div>
-              <!-- Selected Person Current Balance Pill -->
+
               <div id="selected-person-balance-preview" class="hidden mt-2 flex items-center justify-between text-xs px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200/80">
                 <span class="text-slate-600 font-medium">Saldo actual antes de este apunte:</span>
                 <span id="selected-person-balance-value" class="font-bold">0,00 €</span>
@@ -270,7 +274,7 @@
             </p>
           </div>
 
-          <!-- Row 2: Gasta (Merienda) & Paga (Dinero entregado) -->
+          <!-- Row 2: Gasta & Paga -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <!-- Campo GASTA -->
             <div class="rounded-2xl border-2 border-slate-200 bg-slate-50/60 p-4 transition focus-within:border-slate-900 focus-within:bg-white">
@@ -297,7 +301,6 @@
                   </div>
                 </div>
 
-                <!-- Custom Spent Input (hidden unless 'Otra cantidad...' is selected) -->
                 <div id="custom-spent-wrapper" class="hidden relative animate-fade-in">
                   <input type="number" id="mov-spent-custom" step="0.01" min="0" inputmode="decimal" placeholder="0,00"
                     class="w-full pl-3.5 pr-9 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 outline-none text-lg font-extrabold text-slate-900" />
@@ -323,7 +326,6 @@
                 <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-indigo-600 font-bold text-base">€</span>
               </div>
 
-              <!-- Quick Paid Chips -->
               <div class="flex flex-wrap items-center gap-1.5 mt-2.5">
                 <button type="button" data-paid-val="0.00" class="quick-paid-btn px-2 py-1 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">0,00 € (No paga)</button>
                 <button type="button" data-paid-val="1.00" class="quick-paid-btn px-2 py-1 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">1 €</button>
@@ -385,7 +387,7 @@
           </div>
         </form>
 
-        <!-- Post-Save Confirmation Card (Person Name + Updated Balance + Histórico Button) -->
+        <!-- Post-Save Confirmation Card -->
         <div id="post-save-card" class="hidden mt-6 rounded-2xl border-2 border-slate-900 bg-slate-900 text-white p-5 sm:p-6 shadow-xl animate-fade-in">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="space-y-1">
@@ -417,9 +419,7 @@
           <h3 class="text-base font-extrabold text-slate-900">Últimos apuntes registrados</h3>
           <span class="text-xs font-semibold text-slate-400">Mostrando los 8 más recientes</span>
         </div>
-        <div id="recent-movements-list" class="divide-y divide-slate-100">
-          <!-- Populated by JS -->
-        </div>
+        <div id="recent-movements-list" class="divide-y divide-slate-100"></div>
       </div>
     </section>
 
@@ -427,19 +427,28 @@
     <!-- TAB 2: FICHA INDIVIDUAL (HISTÓRICO POR PERSONA)           -->
     <!-- ========================================================= -->
     <section id="tab-profile" class="hidden space-y-6 animate-fade-in">
-      <!-- Prominent Header Selector Card -->
       <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-5 sm:p-7">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
-          <!-- Big Name Dropdown -->
           <div class="flex-1">
-            <label for="profile-person-select" class="block text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">
-              NOMBRE (Selecciona para ver su histórico)
-            </label>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label for="profile-person-select" class="block text-xs font-extrabold uppercase tracking-wider text-slate-400">
+                NOMBRE (Ordenado por nivel y alfabéticamente)
+              </label>
+              <div class="flex items-center gap-1.5">
+                <label for="profile-level-select" class="text-xs font-bold text-slate-500">Nivel:</label>
+                <select id="profile-level-select"
+                  class="px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-xs font-extrabold text-slate-900 outline-none focus:border-slate-900 cursor-pointer">
+                  <option value="0">Nivel 0</option>
+                  <option value="1">Nivel 1</option>
+                  <option value="2">Nivel 2</option>
+                  <option value="3">Nivel 3</option>
+                  <option value="4">Nivel 4</option>
+                </select>
+              </div>
+            </div>
             <div class="relative">
               <select id="profile-person-select"
-                class="w-full appearance-none bg-slate-50 hover:bg-slate-100/80 border-2 border-slate-300 focus:border-slate-900 rounded-2xl px-4 py-3.5 pr-12 text-xl sm:text-2xl font-extrabold text-slate-900 outline-none transition cursor-pointer">
-                <!-- Populated by JS -->
-              </select>
+                class="w-full appearance-none bg-slate-50 hover:bg-slate-100/80 border-2 border-slate-300 focus:border-slate-900 rounded-2xl px-4 py-3.5 pr-12 text-xl sm:text-2xl font-extrabold text-slate-900 outline-none transition cursor-pointer"></select>
               <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-700">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg>
               </div>
@@ -455,7 +464,6 @@
             </div>
           </div>
 
-          <!-- Big Saldo Card -->
           <div id="profile-balance-box" class="md:w-72 rounded-2xl p-5 border-2 border-slate-200 bg-slate-50 flex flex-col justify-center">
             <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Saldo Actual</span>
             <div id="profile-balance-amount" class="text-3xl sm:text-4xl font-black tracking-tight mt-1 text-slate-900">0,00 €</div>
@@ -466,7 +474,6 @@
         </div>
       </div>
 
-      <!-- Individual History Table -->
       <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -489,9 +496,7 @@
                 <th class="py-3 px-3 text-center w-12"></th>
               </tr>
             </thead>
-            <tbody id="profile-history-tbody" class="divide-y divide-slate-100 text-sm">
-              <!-- Populated by JS -->
-            </tbody>
+            <tbody id="profile-history-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
           </table>
         </div>
       </div>
@@ -501,8 +506,6 @@
     <!-- TAB 3: RESUMEN GENERAL, GOOGLE SHEETS E IMPORTACIÓN       -->
     <!-- ========================================================= -->
     <section id="tab-summary" class="hidden space-y-6 animate-fade-in">
-      
-      <!-- Global KPIs -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs">
           <span class="text-xs font-bold uppercase tracking-wider text-red-600">Total pendiente de cobro</span>
@@ -521,14 +524,12 @@
         </div>
       </div>
 
-      <!-- Active Balances List -->
       <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
         <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 class="text-lg font-extrabold text-slate-900">Estado de cuentas por persona</h3>
             <p class="text-xs text-slate-500">Pulsa sobre cualquier nombre para abrir su ficha completa.</p>
           </div>
-          <!-- Filter Pills -->
           <div class="flex flex-wrap gap-1.5">
             <button type="button" data-filter="all" class="balance-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white transition">Todos</button>
             <button type="button" data-filter="debt" class="balance-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100 transition">Deben (−)</button>
@@ -537,29 +538,37 @@
           </div>
         </div>
 
-        <div class="px-5 py-3 bg-slate-50/70 border-b border-slate-100">
+        <div class="px-5 py-3 bg-slate-50/70 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <input type="text" id="summary-search-input" placeholder="Buscar persona por nombre..."
-            class="w-full sm:w-80 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-slate-900" />
+            class="w-full sm:w-72 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-slate-900" />
+          <div class="flex flex-wrap items-center gap-1">
+            <span class="text-xs font-bold text-slate-500 mr-1">Nivel:</span>
+            <button type="button" data-level-filter="all" class="level-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition">Todos</button>
+            <button type="button" data-level-filter="0" class="level-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">0</button>
+            <button type="button" data-level-filter="1" class="level-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">1</button>
+            <button type="button" data-level-filter="2" class="level-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">2</button>
+            <button type="button" data-level-filter="3" class="level-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">3</button>
+            <button type="button" data-level-filter="4" class="level-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition">4</button>
+          </div>
         </div>
 
         <div class="overflow-x-auto max-h-96">
           <table class="w-full text-left border-collapse">
             <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
               <tr>
-                <th class="py-3 px-5">Nombre</th>
+                <th class="py-3 px-4 w-20 text-center">Nivel</th>
+                <th class="py-3 px-4">Nombre</th>
                 <th class="py-3 px-4 hidden sm:table-cell">Último movimiento</th>
                 <th class="py-3 px-4 text-center">Apuntes</th>
                 <th class="py-3 px-5 text-right">Saldo actual</th>
               </tr>
             </thead>
-            <tbody id="summary-balances-tbody" class="divide-y divide-slate-100 text-sm">
-              <!-- Populated by JS -->
-            </tbody>
+            <tbody id="summary-balances-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
           </table>
         </div>
       </div>
 
-      <!-- Google Sheets + Apps Script Connection Panel -->
+      <!-- Google Sheets Connection Panel -->
       <div class="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -583,7 +592,6 @@
           </div>
         </div>
 
-        <!-- Collapsible Step-by-Step Google Apps Script Guide -->
         <details class="group rounded-xl border border-slate-200 bg-slate-50/70">
           <summary class="px-4 py-3 text-xs sm:text-sm font-bold text-slate-800 cursor-pointer flex items-center justify-between select-none">
             <span>📋 Ver guía y código para conectar Google Sheets en 3 minutos</span>
@@ -591,9 +599,8 @@
           </summary>
           <div class="px-4 pb-4 pt-1 text-xs text-slate-700 space-y-3 border-t border-slate-200/70">
             <ol class="list-decimal list-inside space-y-1.5 leading-relaxed">
-              <li>Crea una hoja de cálculo nueva en <strong>Google Sheets</strong> (por ejemplo, <em>Meriendas Club</em>).</li>
-              <li>En el menú superior pulsa <strong>Extensiones → Apps Script</strong>.</li>
-              <li>Borra el código que aparece por defecto y pega el siguiente código completo:</li>
+              <li>En tu hoja de <strong>Google Sheets</strong>, ve a <strong>Extensiones → Apps Script</strong>.</li>
+              <li>Borra el código por defecto y pega este código completo:</li>
             </ol>
 
             <div class="relative">
@@ -602,31 +609,52 @@
               </button>
               <pre id="gas-code-block" class="p-3.5 pt-10 sm:pt-3.5 rounded-xl bg-slate-900 text-slate-100 text-[11px] font-mono overflow-x-auto leading-relaxed">function doGet(e) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const peopleSheet = getOrCreateSheet(ss, 'Personas', ['ID', 'Nombre']);
-  const movSheet = getOrCreateSheet(ss, 'Movimientos', ['ID', 'PersonID', 'Persona', 'Fecha', 'Gasta', 'Paga', 'Diferencia', 'Nota', 'AnotadoPor', 'CreatedAt']);
+  const peopleSheet = ss.getSheetByName('Personas');
+  const movSheet = ss.getSheetByName('Movimientos');
 
-  const peopleRows = peopleSheet.getDataRange().getValues();
   const people = [];
-  for (let i = 1; i &lt; peopleRows.length; i++) {
-    if (peopleRows[i][0] &amp;&amp; peopleRows[i][1]) {
-      people.push({ id: String(peopleRows[i][0]), name: String(peopleRows[i][1]) });
+  const nameToId = {};
+
+  if (peopleSheet) {
+    const pRows = peopleSheet.getDataRange().getValues();
+    for (let i = 1; i &lt; pRows.length; i++) {
+      const name = String(pRows[i][0] || '').trim();
+      const active = String(pRows[i][1] || 'Sí').trim().toLowerCase();
+      const level = pRows[i][3] !== '' &amp;&amp; pRows[i][3] !== undefined ? String(pRows[i][3]).trim() : '0';
+      if (name &amp;&amp; active !== 'no' &amp;&amp; active !== 'false') {
+        const id = 'p_' + i + '_' + name.toLowerCase().replace(/[^a-z0-9]/g, '');
+        people.push({ id: id, name: name, level: level });
+        nameToId[name.toLowerCase()] = id;
+      }
     }
   }
 
-  const movRows = movSheet.getDataRange().getValues();
   const movements = [];
-  for (let i = 1; i &lt; movRows.length; i++) {
-    if (movRows[i][0] &amp;&amp; movRows[i][1]) {
+  if (movSheet) {
+    const mRows = movSheet.getDataRange().getValues();
+    for (let i = 1; i &lt; mRows.length; i++) {
+      const id = String(mRows[i][0] || ('m_' + i));
+      const date = formatDateCell(mRows[i][1]);
+      const personName = String(mRows[i][2] || '').trim();
+      if (!personName) continue;
+
+      let personId = nameToId[personName.toLowerCase()];
+      if (!personId) {
+        personId = 'p_auto_' + people.length;
+        people.push({ id: personId, name: personName, level: '0' });
+        nameToId[personName.toLowerCase()] = personId;
+      }
+
       movements.push({
-        id: String(movRows[i][0]),
-        personId: String(movRows[i][1]),
-        date: formatDateCell(movRows[i][3]),
-        spent: Number(movRows[i][4]) || 0,
-        paid: Number(movRows[i][5]) || 0,
-        amount: Number(movRows[i][6]) || 0,
-        note: String(movRows[i][7] || ''),
-        recorder: String(movRows[i][8] || ''),
-        createdAt: Number(movRows[i][9]) || Date.now()
+        id: id,
+        personId: personId,
+        date: date,
+        spent: Number(mRows[i][3]) || 0,
+        paid: Number(mRows[i][4]) || 0,
+        amount: Number(mRows[i][5]) || 0,
+        recorder: String(mRows[i][6] || ''),
+        note: String(mRows[i][7] || ''),
+        createdAt: i * 1000
       });
     }
   }
@@ -641,32 +669,48 @@ function doPost(e) {
   lock.waitLock(10000);
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const peopleSheet = getOrCreateSheet(ss, 'Personas', ['ID', 'Nombre']);
-    const movSheet = getOrCreateSheet(ss, 'Movimientos', ['ID', 'PersonID', 'Persona', 'Fecha', 'Gasta', 'Paga', 'Diferencia', 'Nota', 'AnotadoPor', 'CreatedAt']);
+    const peopleSheet = ss.getSheetByName('Personas');
+    const movSheet = ss.getSheetByName('Movimientos');
     const payload = JSON.parse(e.postData.contents);
 
     if (payload.action === 'addPerson') {
-      peopleSheet.appendRow([payload.person.id, payload.person.name]);
+      const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+      peopleSheet.appendRow([payload.person.name, 'Sí', today, payload.person.level || '0']);
+    } else if (payload.action === 'updatePersonLevel') {
+      const pRows = peopleSheet.getDataRange().getValues();
+      for (let i = 1; i &lt; pRows.length; i++) {
+        if (String(pRows[i][0] || '').trim().toLowerCase() === String(payload.personName || '').trim().toLowerCase()) {
+          peopleSheet.getRange(i + 1, 4).setValue(payload.level || '0');
+        }
+      }
     } else if (payload.action === 'addMovement') {
       const m = payload.movement;
-      movSheet.appendRow([m.id, m.personId, payload.personName || '', m.date, m.spent, m.paid, m.amount, m.note || '', m.recorder || '', m.createdAt]);
+      movSheet.appendRow([m.id, m.date, payload.personName || '', m.spent, m.paid, m.amount, m.recorder || '', m.note || '']);
     } else if (payload.action === 'deleteMovement') {
       deleteRowById(movSheet, payload.movementId);
     } else if (payload.action === 'deletePerson') {
-      deleteRowById(peopleSheet, payload.personId);
-      deleteRowsByCol(movSheet, 2, payload.personId);
+      const pRows = peopleSheet.getDataRange().getValues();
+      for (let i = pRows.length - 1; i &gt;= 1; i--) {
+        const name = String(pRows[i][0] || '').trim();
+        const genId = 'p_' + i + '_' + name.toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (genId === payload.personId || name === payload.personName) {
+          peopleSheet.deleteRow(i + 1);
+        }
+      }
     } else if (payload.action === 'replaceAll') {
+      const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
       peopleSheet.clearContents();
-      peopleSheet.appendRow(['ID', 'Nombre']);
-      (payload.people || []).forEach(p =&gt; peopleSheet.appendRow([p.id, p.name]));
-
+      peopleSheet.appendRow(['Nombre', 'Activa', 'Creada_en', 'Nivel']);
       const nameMap = {};
-      (payload.people || []).forEach(p =&gt; nameMap[p.id] = p.name);
+      (payload.people || []).forEach(p =&gt; {
+        nameMap[p.id] = p.name;
+        peopleSheet.appendRow([p.name, 'Sí', today, p.level || '0']);
+      });
 
       movSheet.clearContents();
-      movSheet.appendRow(['ID', 'PersonID', 'Persona', 'Fecha', 'Gasta', 'Paga', 'Diferencia', 'Nota', 'AnotadoPor', 'CreatedAt']);
+      movSheet.appendRow(['ID', 'Fecha', 'Persona', 'Gasta', 'Paga', 'Neto', 'Monitor', 'Nota']);
       (payload.movements || []).forEach(m =&gt; {
-        movSheet.appendRow([m.id, m.personId, nameMap[m.personId] || '', m.date, m.spent || 0, m.paid || 0, m.amount, m.note || '', m.recorder || '', m.createdAt || Date.now()]);
+        movSheet.appendRow([m.id, m.date, nameMap[m.personId] || '', m.spent || 0, m.paid || 0, m.amount || 0, m.recorder || '', m.note || '']);
       });
     }
 
@@ -676,16 +720,6 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
-}
-
-function getOrCreateSheet(ss, name, headers) {
-  let sheet = ss.getSheetByName(name);
-  if (!sheet) {
-    sheet = ss.insertSheet(name);
-    sheet.appendRow(headers);
-    sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold');
-  }
-  return sheet;
 }
 
 function formatDateCell(val) {
@@ -700,19 +734,12 @@ function deleteRowById(sheet, id) {
   for (let i = data.length - 1; i &gt;= 1; i--) {
     if (String(data[i][0]) === String(id)) sheet.deleteRow(i + 1);
   }
-}
-
-function deleteRowsByCol(sheet, colIndex1Based, val) {
-  const data = sheet.getDataRange().getValues();
-  for (let i = data.length - 1; i &gt;= 1; i--) {
-    if (String(data[i][colIndex1Based - 1]) === String(val)) sheet.deleteRow(i + 1);
-  }
 }</pre>
             </div>
 
-            <ol start="4" class="list-decimal list-inside space-y-1.5 leading-relaxed">
+            <ol start="3" class="list-decimal list-inside space-y-1.5 leading-relaxed">
               <li>Pulsa <strong>Implementar → Nueva implementación</strong>, elige tipo <strong>Aplicación web</strong>, en <em>Ejecutar como</em> deja <strong>Yo</strong> y en <em>Quién tiene acceso</em> selecciona <strong>Cualquier usuario</strong>.</li>
-              <li>Copia la <strong>URL de la aplicación web</strong> que te dará Google, pégala en el campo de arriba y pulsa <strong>Guardar y conectar</strong>.</li>
+              <li>Copia la <strong>URL de la aplicación web</strong>, pégala arriba y pulsa <strong>Guardar y conectar</strong>.</li>
             </ol>
           </div>
         </details>
@@ -720,20 +747,18 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
 
       <!-- Importer from Numbers / CSV -->
       <div id="importer-section" class="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-5 sm:p-6 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div>
-            <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-md mb-1">Migración rápida</span>
-            <h3 class="text-lg font-extrabold text-slate-900">Importar desde Apple Numbers o CSV</h3>
-            <p class="text-sm text-slate-600">Trae todos los nombres y el histórico de vuestra tabla actual en segundos.</p>
-          </div>
+        <div>
+          <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-md mb-1">Migración rápida</span>
+          <h3 class="text-lg font-extrabold text-slate-900">Importar desde Apple Numbers o CSV</h3>
+          <p class="text-sm text-slate-600">Trae todos los nombres, niveles (0-4) y el histórico de vuestra tabla actual en segundos.</p>
         </div>
 
         <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 text-xs text-slate-700 space-y-1.5">
           <p class="font-bold text-slate-900">¿Cómo pasar los datos desde <code>Meriendas club.numbers</code>?</p>
           <ol class="list-decimal list-inside space-y-1">
-            <li>Abre tu archivo en <strong>Numbers</strong>, selecciona toda la tabla (con los nombres y las columnas de fechas) y pulsa <strong>Copiar (⌘+C)</strong>.</li>
-            <li>Pega directamente en el recuadro de abajo (<strong>⌘+V</strong>) —o exporta en Numbers a <em>Archivo → Exportar a → CSV</em> y súbelo aquí—.</li>
-            <li>Comprueba el criterio de signos (en tu tabla antigua lo negativo era remanente a favor; marca la casilla si quieres invertirlo al nuevo sistema).</li>
+            <li>Abre tu archivo en <strong>Numbers</strong>, selecciona toda la tabla (con la fila de totales diarios, la columna de <strong>Nivel 0-4</strong>, <strong>Nombre</strong>, <strong>Total</strong> y todas las columnas de fechas) y pulsa <strong>Copiar (⌘+C)</strong>.</li>
+            <li>Pega directamente en el recuadro de abajo (<strong>⌘+V</strong>). Se omite automáticamente la fila de totales diarios y la columna de total acumulado.</li>
+            <li>Comprueba si quieres invertir signos al importar.</li>
           </ol>
         </div>
 
@@ -747,7 +772,7 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
             <span class="text-xs text-slate-400">o pega las celdas copiadas de Numbers abajo:</span>
           </div>
 
-          <textarea id="import-raw-textarea" rows="5" placeholder="Pega aquí las celdas copiadas desde Numbers (Nombre [tab] Fecha 1 [tab] Fecha 2...)..."
+          <textarea id="import-raw-textarea" rows="5" placeholder="Pega aquí las celdas copiadas desde Numbers..."
             class="w-full p-3.5 rounded-xl border border-slate-300 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 outline-none text-xs font-mono text-slate-800"></textarea>
 
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
@@ -789,7 +814,6 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
           </button>
         </div>
       </div>
-
     </section>
 
   </main>
@@ -798,14 +822,10 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
     Control de Meriendas · Club — GitHub Pages + Google Sheets
   </footer>
 
-  <!-- ========================================================= -->
-  <!-- APPLICATION JAVASCRIPT                                    -->
-  <!-- ========================================================= -->
   <script>
     (function () {
       'use strict';
 
-      // --- Storage Keys ---
       const STORAGE_KEY = 'club_meriendas_data_v2';
       const RECORDER_KEY = 'club_meriendas_active_recorder';
       const RECORDERS_LIST_KEY = 'club_meriendas_recorders_list';
@@ -823,10 +843,9 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
         'Gonzalo Ramírez'
       ];
 
-      // --- Application State ---
       let state = {
-        people: [],     // [{ id: string, name: string }]
-        movements: [],  // [{ id: string, personId: string, date: 'YYYY-MM-DD', spent: number, paid: number, amount: number, note: string, recorder: string, createdAt: number }]
+        people: [],
+        movements: [],
         isSample: false
       };
 
@@ -835,31 +854,16 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
       let selectedProfilePersonId = null;
       let lastSavedPersonId = null;
       let currentBalanceFilter = 'all';
+      let currentLevelFilter = 'all';
       let cloudSyncUrl = localStorage.getItem(CLOUD_URL_KEY) || '';
 
-      // --- Formatting Helpers ---
-      function formatEuro(amount) {
-        const val = Number(amount) || 0;
-        const cleanVal = Math.abs(val) < 0.005 ? 0 : val;
-        const formatted = Math.abs(cleanVal).toLocaleString('es-ES', {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2
-        });
-        if (cleanVal < 0) return `−${formatted} €`;
-        if (cleanVal > 0) return `+${formatted} €`;
-        return `0,00 €`;
+      function normalizeLevel(lvl) {
+        const clean = String(lvl ?? '0').trim();
+        return ['0', '1', '2', '3', '4'].includes(clean) ? clean : '0';
       }
 
-      function formatPlainEuro(amount) {
-        const val = Math.abs(Number(amount) || 0);
-        return `${val.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
-      }
-
-      function formatDateES(isoDate) {
-        if (!isoDate) return '';
-        const parts = isoDate.split('-');
-        if (parts.length !== 3) return isoDate;
-        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      function generateId(prefix = 'id') {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
       }
 
       function getTodayISO() {
@@ -870,52 +874,60 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
         return `${year}-${month}-${day}`;
       }
 
-      function generateId(prefix = 'id') {
-        return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+      function formatDateES(isoDate) {
+        if (!isoDate) return '';
+        const parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      }
+
+      function formatEuro(amount, showPlus = true) {
+        const val = Math.abs(amount) < 0.005 ? 0 : amount;
+        const absFormatted = Math.abs(val).toFixed(2).replace('.', ',') + ' €';
+        if (val < -0.005) return `−${absFormatted}`;
+        if (val > 0.005 && showPlus) return `+${absFormatted}`;
+        return absFormatted;
       }
 
       function escapeHTML(str) {
-        if (!str) return '';
         return String(str)
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#039;');
+          .replace(/"/g, '&quot;');
       }
 
-      // --- Toast Notification (replaces alert) ---
       function showToast(message, type = 'success') {
         const container = document.getElementById('toast-container');
         const toast = document.createElement('div');
-        const bgColors = {
+        const styles = {
           success: 'bg-slate-900 text-white border-slate-800',
           error: 'bg-red-600 text-white border-red-700',
-          info: 'bg-indigo-600 text-white border-indigo-700'
+          info: 'bg-white text-slate-900 border-slate-200'
         };
-        toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-semibold flex items-center justify-between gap-3 animate-fade-in ${bgColors[type] || bgColors.success}`;
-        toast.innerHTML = `
-          <span>${escapeHTML(message)}</span>
-          <button type="button" class="text-white/70 hover:text-white text-xs font-bold">✕</button>
-        `;
-        toast.querySelector('button').addEventListener('click', () => toast.remove());
+        toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-sm font-semibold flex items-center justify-between gap-3 animate-fade-in ${styles[type] || styles.success}`;
+        toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
         container.appendChild(toast);
         setTimeout(() => {
-          if (toast.parentNode) toast.remove();
-        }, 4000);
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(-4px)';
+          toast.style.transition = 'all 0.2s ease';
+          setTimeout(() => toast.remove(), 200);
+        }, 3200);
       }
 
-      // --- Custom Confirm Modal (replaces confirm) ---
-      function showConfirm(title, message) {
+      function showConfirmModal(title, message) {
         return new Promise((resolve) => {
           const modal = document.getElementById('confirm-modal');
-          document.getElementById('confirm-title').textContent = title;
-          document.getElementById('confirm-message').textContent = message;
-          modal.classList.remove('hidden');
-          modal.classList.add('flex');
-
+          const titleEl = document.getElementById('confirm-title');
+          const msgEl = document.getElementById('confirm-message');
           const okBtn = document.getElementById('confirm-ok-btn');
           const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+          titleEl.textContent = title;
+          msgEl.textContent = message;
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
 
           function cleanup(result) {
             modal.classList.add('hidden');
@@ -924,7 +936,6 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
             cancelBtn.removeEventListener('click', onCancel);
             resolve(result);
           }
-
           function onOk() { cleanup(true); }
           function onCancel() { cleanup(false); }
 
@@ -933,256 +944,195 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
         });
       }
 
-      // --- Recorder (Anotado por) Persistence ---
       function loadRecorders() {
         try {
-          const raw = localStorage.getItem(RECORDERS_LIST_KEY);
-          savedRecorders = raw ? JSON.parse(raw) : [];
+          const rawList = localStorage.getItem(RECORDERS_LIST_KEY);
+          const customList = rawList ? JSON.parse(rawList) : [];
+          savedRecorders = Array.from(new Set([...PRESET_RECORDERS, ...customList]));
         } catch (e) {
-          savedRecorders = [];
+          savedRecorders = [...PRESET_RECORDERS];
         }
-        // Collect any custom recorder names already in state.movements
-        state.movements.forEach(m => {
-          if (
-            m.recorder &&
-            m.recorder !== 'Importación' &&
-            !PRESET_RECORDERS.includes(m.recorder) &&
-            !savedRecorders.includes(m.recorder)
-          ) {
-            savedRecorders.push(m.recorder);
-          }
-        });
-        renderRecordersDatalist();
+
+        const datalist = document.getElementById('recorders-datalist');
+        datalist.innerHTML = savedRecorders.map(r => `<option value="${escapeHTML(r)}"></option>`).join('');
+
+        const activeRecorder = localStorage.getItem(RECORDER_KEY) || '';
+        setRecorderValue(activeRecorder);
       }
 
-      function rememberRecorder(name) {
+      function getRecorderValue() {
+        const headerSel = document.getElementById('active-recorder-select');
+        const headerCust = document.getElementById('active-recorder-custom');
+        const movSel = document.getElementById('mov-recorder-select');
+        const movCust = document.getElementById('mov-recorder-custom');
+
+        const activeEl = document.activeElement;
+        if (activeEl === movSel || activeEl === movCust) {
+          return movSel.value === '__OTHER__' ? movCust.value.trim() : movSel.value.trim();
+        }
+        if (headerSel.value === '__OTHER__') return headerCust.value.trim();
+        if (headerSel.value) return headerSel.value.trim();
+        return movSel.value === '__OTHER__' ? movCust.value.trim() : movSel.value.trim();
+      }
+
+      function setRecorderValue(name) {
         const clean = (name || '').trim();
-        if (!clean) return;
-        localStorage.setItem(RECORDER_KEY, clean);
-        if (
-          !PRESET_RECORDERS.some(p => p.toLowerCase() === clean.toLowerCase()) &&
-          !savedRecorders.some(r => r.toLowerCase() === clean.toLowerCase())
-        ) {
-          savedRecorders.push(clean);
-          localStorage.setItem(RECORDERS_LIST_KEY, JSON.stringify(savedRecorders));
-        }
-        renderRecordersDatalist();
-      }
+        const headerSel = document.getElementById('active-recorder-select');
+        const headerCust = document.getElementById('active-recorder-custom');
+        const movSel = document.getElementById('mov-recorder-select');
+        const movCust = document.getElementById('mov-recorder-custom');
 
-      function renderRecordersDatalist() {
-        const dl = document.getElementById('recorders-datalist');
-        dl.innerHTML = savedRecorders
-          .sort((a, b) => a.localeCompare(b, 'es'))
-          .map(name => `<option value="${escapeHTML(name)}"></option>`)
-          .join('');
-      }
-
-      function applyRecorderToPair(selectEl, customEl, value) {
-        const clean = (value || '').trim();
         if (!clean) {
-          selectEl.value = '';
-          customEl.value = '';
-          customEl.classList.add('hidden');
+          headerSel.value = '';
+          headerCust.value = '';
+          headerCust.classList.add('hidden');
+          movSel.value = '';
+          movCust.value = '';
+          movCust.classList.add('hidden');
           return;
         }
-        const matchedPreset = PRESET_RECORDERS.find(p => p.toLowerCase() === clean.toLowerCase());
-        if (matchedPreset) {
-          selectEl.value = matchedPreset;
-          customEl.value = '';
-          customEl.classList.add('hidden');
+
+        if (PRESET_RECORDERS.includes(clean)) {
+          headerSel.value = clean;
+          headerCust.classList.add('hidden');
+          movSel.value = clean;
+          movCust.classList.add('hidden');
         } else {
-          selectEl.value = '__OTHER__';
-          customEl.value = clean;
-          customEl.classList.remove('hidden');
+          headerSel.value = '__OTHER__';
+          headerCust.value = clean;
+          headerCust.classList.remove('hidden');
+          movSel.value = '__OTHER__';
+          movCust.value = clean;
+          movCust.classList.remove('hidden');
         }
       }
 
-      function getRecorderFromPair(selectEl, customEl) {
-        if (selectEl.value === '__OTHER__') {
-          return customEl.value.trim();
+      function saveRecorderName(name) {
+        const clean = name.trim();
+        if (!clean) return;
+        localStorage.setItem(RECORDER_KEY, clean);
+        if (!savedRecorders.includes(clean)) {
+          savedRecorders.push(clean);
+          const customOnly = savedRecorders.filter(r => !PRESET_RECORDERS.includes(r));
+          localStorage.setItem(RECORDERS_LIST_KEY, JSON.stringify(customOnly));
+          const datalist = document.getElementById('recorders-datalist');
+          datalist.innerHTML = savedRecorders.map(r => `<option value="${escapeHTML(r)}"></option>`).join('');
         }
-        return selectEl.value.trim();
+        setRecorderValue(clean);
       }
 
-      function syncRecorderControls(value, focusCustom = false) {
-        const hSel = document.getElementById('active-recorder-select');
-        const hCus = document.getElementById('active-recorder-custom');
-        const mSel = document.getElementById('mov-recorder-select');
-        const mCus = document.getElementById('mov-recorder-custom');
-
-        applyRecorderToPair(hSel, hCus, value);
-        applyRecorderToPair(mSel, mCus, value);
-
-        if (focusCustom && mSel.value === '__OTHER__') {
-          setTimeout(() => mCus.focus(), 50);
-        }
-      }
-
-      // --- Persistence & Google Sheets Sync ---
       function saveLocalState() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (err) {
-          console.error('Error saving to localStorage:', err);
+          updateHeaderCounts();
+        } catch (e) {
+          showToast('No se pudo guardar en el almacenamiento local.', 'error');
         }
       }
 
-      async function postToGoogleSheets(payload) {
-        if (!cloudSyncUrl) return true;
-        try {
-          updateCloudStatus('syncing');
-          // Google Apps Script Web Apps accept text/plain POST without CORS preflight issues
-          const res = await fetch(cloudSyncUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload)
-          });
-          if (res.ok) {
-            updateCloudStatus('connected');
-            return true;
-          } else {
-            updateCloudStatus('error');
-            return false;
-          }
-        } catch (err) {
-          console.error('Google Sheets POST error:', err);
-          updateCloudStatus('error');
-          return false;
-        }
-      }
-
-      async function fetchFromGoogleSheets(silent = false) {
-        if (!cloudSyncUrl) return false;
-        try {
-          updateCloudStatus('syncing');
-          const res = await fetch(cloudSyncUrl);
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const data = await res.json();
-          if (data && data.ok && Array.isArray(data.people)) {
-            state = {
-              people: data.people,
-              movements: data.movements || [],
-              isSample: false
-            };
-            saveLocalState();
-            loadRecorders();
-            updateCloudStatus('connected');
-            if (!silent) showToast('Datos sincronizados con Google Sheets.');
-            return true;
-          }
-          throw new Error('Formato inesperado');
-        } catch (err) {
-          console.error('Google Sheets GET error:', err);
-          updateCloudStatus('error');
-          if (!silent) showToast('No se pudo conectar con Google Sheets. Usando copia local.', 'error');
-          return false;
-        }
-      }
-
-      async function loadState() {
-        if (cloudSyncUrl) {
-          const synced = await fetchFromGoogleSheets(true);
-          if (synced) return;
-        }
-
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('club_meriendas_data_v1');
-        if (raw) {
-          try {
-            const parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.people)) {
-              // Migrate older movements if spent/paid were missing
-              const migratedMovs = (parsed.movements || []).map(m => {
-                const amt = Number(m.amount) || 0;
-                const spent = typeof m.spent === 'number' ? m.spent : (amt < 0 ? Math.abs(amt) : 0);
-                const paid = typeof m.paid === 'number' ? m.paid : (amt > 0 ? amt : 0);
-                return {
-                  ...m,
-                  spent,
-                  paid,
-                  amount: amt,
-                  recorder: m.recorder || m.monitor || ''
-                };
-              });
-
-              state = {
-                people: parsed.people || [],
-                movements: migratedMovs,
-                isSample: Boolean(parsed.isSample)
-              };
-              loadRecorders();
-              return;
-            }
-          } catch (e) {
-            console.error('Error parsing saved data:', e);
-          }
-        }
-
-        loadSampleData();
-      }
-
-      function updateCloudStatus(status) {
+      function updateCloudStatus() {
         const dot = document.getElementById('cloud-status-dot');
         const text = document.getElementById('cloud-status-text');
         const badge = document.getElementById('gsheets-badge');
-        const count = state.people.length;
+        const input = document.getElementById('cloud-endpoint-input');
+        if (input && input.value !== cloudSyncUrl) input.value = cloudSyncUrl;
 
-        if (!cloudSyncUrl) {
-          dot.className = 'inline-block w-2 h-2 rounded-full bg-amber-500';
-          text.innerHTML = `Modo local (este navegador) · <span id="header-people-count">${count}</span> personas`;
-          if (badge) {
-            badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800';
-            badge.textContent = 'Sin conectar (modo local)';
-          }
-          return;
-        }
-
-        if (status === 'connected') {
+        if (cloudSyncUrl) {
           dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-500';
-          text.innerHTML = `Conectado a Google Sheets · <span id="header-people-count">${count}</span> personas`;
+          text.innerHTML = `Google Sheets conectado · <span id="header-people-count">${state.people.length}</span> personas`;
           if (badge) {
             badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
             badge.textContent = 'Conectado a Google Sheets';
           }
-        } else if (status === 'syncing') {
-          dot.className = 'inline-block w-2 h-2 rounded-full bg-blue-500 animate-pulse';
-          text.innerHTML = `Sincronizando con Google Sheets... · <span id="header-people-count">${count}</span> personas`;
-          if (badge) {
-            badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-blue-100 text-blue-800';
-            badge.textContent = 'Sincronizando...';
-          }
         } else {
-          dot.className = 'inline-block w-2 h-2 rounded-full bg-red-500';
-          text.innerHTML = `Error de red (guardado local) · <span id="header-people-count">${count}</span> personas`;
+          dot.className = 'inline-block w-2 h-2 rounded-full bg-amber-500';
+          text.innerHTML = `Modo local · <span id="header-people-count">${state.people.length}</span> personas`;
           if (badge) {
-            badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-red-100 text-red-800';
-            badge.textContent = 'Error de conexión';
+            badge.className = 'text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800';
+            badge.textContent = 'Sin conectar (modo local)';
           }
         }
       }
 
-      function loadSampleData() {
-        const today = getTodayISO();
-        const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-        const threeDaysAgo = new Date(Date.now() - 3 * 86400000).toISOString().slice(0, 10);
-        const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString().slice(0, 10);
+      function updateHeaderCounts() {
+        updateCloudStatus();
+      }
+
+      async function fetchFromGoogleSheets() {
+        if (!cloudSyncUrl) return false;
+        try {
+          const res = await fetch(cloudSyncUrl, { method: 'GET' });
+          const data = await res.json();
+          if (data && data.ok && Array.isArray(data.people)) {
+            state = {
+              people: data.people.map(p => ({ ...p, level: normalizeLevel(p.level) })),
+              movements: data.movements || [],
+              isSample: false
+            };
+            saveLocalState();
+            renderAll();
+            showToast('Datos sincronizados desde Google Sheets.');
+            return true;
+          }
+        } catch (err) {
+          showToast('No se pudo conectar con Google Sheets. Usando datos locales.', 'error');
+        }
+        return false;
+      }
+
+      async function postToGoogleSheets(payload) {
+        if (!cloudSyncUrl) return;
+        try {
+          await fetch(cloudSyncUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+        } catch (err) {
+          console.error('Error enviando a Google Sheets:', err);
+        }
+      }
+
+      function loadInitialState() {
+        loadRecorders();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.people) && Array.isArray(parsed.movements)) {
+              const migratedMovs = parsed.movements.map(m => {
+                const amt = Number(m.amount) || 0;
+                const spent = typeof m.spent === 'number' ? m.spent : (amt < 0 ? Math.abs(amt) : 0);
+                const paid = typeof m.paid === 'number' ? m.paid : (amt > 0 ? amt : 0);
+                return { ...m, spent, paid, amount: amt };
+              });
+              state = {
+                people: parsed.people.map(p => ({ ...p, level: normalizeLevel(p.level) })),
+                movements: migratedMovs,
+                isSample: Boolean(parsed.isSample)
+              };
+              return;
+            }
+          }
+        } catch (e) {}
 
         const samplePeople = [
-          { id: 'p_1', name: 'Alejandro Ruiz' },
-          { id: 'p_2', name: 'Beatriz Navarro' },
-          { id: 'p_3', name: 'Carlos Mendoza' },
-          { id: 'p_4', name: 'Daniela Ortiz' },
-          { id: 'p_5', name: 'Elena Morales' },
-          { id: 'p_6', name: 'Fernando Castro' }
+          { id: 'p_1', name: 'Alejandro Ruiz', level: '1' },
+          { id: 'p_2', name: 'Beatriz Navarro', level: '0' },
+          { id: 'p_3', name: 'Carlos Mendoza', level: '2' },
+          { id: 'p_4', name: 'Daniela Ortiz', level: '1' },
+          { id: 'p_5', name: 'Elena Morales', level: '3' },
+          { id: 'p_6', name: 'Fernando Castro', level: '4' }
         ];
 
+        const today = getTodayISO();
         const sampleMovements = [
-          { id: 'm_1', personId: 'p_1', date: weekAgo, spent: 1.50, paid: 5.00, amount: 3.50, note: 'Paga con billete de 5 €', recorder: 'Marta', createdAt: Date.now() - 600000 },
-          { id: 'm_2', personId: 'p_1', date: threeDaysAgo, spent: 2.00, paid: 0.00, amount: -2.00, note: 'Bocadillo y zumo', recorder: 'Javi', createdAt: Date.now() - 500000 },
-          { id: 'm_3', personId: 'p_2', date: threeDaysAgo, spent: 1.50, paid: 0.00, amount: -1.50, note: 'No traía suelto', recorder: 'Lucía', createdAt: Date.now() - 450000 },
-          { id: 'm_4', personId: 'p_2', date: yesterday, spent: 1.00, paid: 0.00, amount: -1.00, note: 'Merienda tarde', recorder: 'Marta', createdAt: Date.now() - 300000 },
-          { id: 'm_5', personId: 'p_3', date: yesterday, spent: 2.00, paid: 10.00, amount: 8.00, note: 'Deja cambio a favor', recorder: 'Carlos', createdAt: Date.now() - 250000 },
-          { id: 'm_6', personId: 'p_5', date: weekAgo, spent: 2.00, paid: 0.00, amount: -2.00, note: 'Merienda viernes', recorder: 'Marta', createdAt: Date.now() - 700000 },
-          { id: 'm_7', personId: 'p_5', date: yesterday, spent: 0.00, paid: 2.00, amount: 2.00, note: 'Salda deuda pendiente', recorder: 'Javi', createdAt: Date.now() - 200000 }
+          { id: 'm_1', personId: 'p_1', date: today, spent: 1.5, paid: 0.0, amount: -1.5, note: 'Bocadillo y batido', recorder: 'José Paterna', createdAt: Date.now() - 50000 },
+          { id: 'm_2', personId: 'p_1', date: today, spent: 1.0, paid: 0.0, amount: -1.0, note: 'Zumo', recorder: 'Luis Pardo', createdAt: Date.now() - 40000 },
+          { id: 'm_3', personId: 'p_2', date: today, spent: 1.0, paid: 5.0, amount: 4.0, note: 'Deja 4 € a favor', recorder: 'José Paterna', createdAt: Date.now() - 30000 },
+          { id: 'm_4', personId: 'p_3', date: today, spent: 2.0, paid: 0.0, amount: -2.0, note: 'Merienda completa', recorder: 'Javi Juguera', createdAt: Date.now() - 20000 },
+          { id: 'm_5', personId: 'p_4', date: today, spent: 0.5, paid: 2.0, amount: 1.5, note: 'Paga con 2 €', recorder: 'Nacho Alcázar', createdAt: Date.now() - 10000 }
         ];
 
         state = {
@@ -1191,142 +1141,132 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
           isSample: true
         };
         saveLocalState();
-        loadRecorders();
       }
 
-      // --- Domain Calculations ---
       function getSortedPeople() {
-        return [...state.people].sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
+        return [...state.people].sort((a, b) => {
+          const lvlA = Number(normalizeLevel(a.level));
+          const lvlB = Number(normalizeLevel(b.level));
+          if (lvlA !== lvlB) return lvlA - lvlB;
+          return a.name.localeCompare(b.name, 'es', { sensitivity: 'base' });
+        });
       }
 
       function getPersonBalance(personId) {
-        const total = state.movements
+        return state.movements
           .filter(m => m.personId === personId)
-          .reduce((acc, m) => acc + (Number(m.amount) || 0), 0);
-        return Math.round(total * 100) / 100;
+          .reduce((sum, m) => sum + (Number(m.amount) || 0), 0);
       }
 
-      function getPersonMovements(personId) {
+      function getPersonMovementsSorted(personId) {
         return state.movements
           .filter(m => m.personId === personId)
           .sort((a, b) => {
-            if (a.date !== b.date) return b.date.localeCompare(a.date);
+            if (b.date !== a.date) return b.date.localeCompare(a.date);
             return (b.createdAt || 0) - (a.createdAt || 0);
           });
       }
 
-      function getCurrentSpentValue() {
+      function getSpentInputValue() {
         const sel = document.getElementById('mov-spent-select').value;
         if (sel === 'custom') {
-          const customVal = parseFloat(document.getElementById('mov-spent-custom').value);
-          return isNaN(customVal) || customVal < 0 ? 0 : Math.round(customVal * 100) / 100;
+          const raw = parseFloat(document.getElementById('mov-spent-custom').value);
+          return Number.isNaN(raw) || raw < 0 ? 0 : Math.round(raw * 100) / 100;
         }
-        return Math.round((parseFloat(sel) || 0) * 100) / 100;
+        const parsed = parseFloat(sel);
+        return Number.isNaN(parsed) ? 0 : Math.round(parsed * 100) / 100;
       }
 
-      function getCurrentPaidValue() {
-        const raw = document.getElementById('mov-paid').value;
-        if (raw === '') return 0;
-        const val = parseFloat(raw);
-        return isNaN(val) || val < 0 ? 0 : Math.round(val * 100) / 100;
+      function getPaidInputValue() {
+        const raw = parseFloat(document.getElementById('mov-paid').value);
+        return Number.isNaN(raw) || raw < 0 ? 0 : Math.round(raw * 100) / 100;
       }
 
       function updateDifferencePreview() {
-        const spent = getCurrentSpentValue();
-        const paid = getCurrentPaidValue();
+        const spent = getSpentInputValue();
+        const paid = getPaidInputValue();
         const diff = Math.round((paid - spent) * 100) / 100;
 
         const box = document.getElementById('diff-preview-box');
         const desc = document.getElementById('diff-preview-desc');
         const amtEl = document.getElementById('diff-preview-amount');
 
-        amtEl.textContent = formatEuro(diff);
+        const spentTxt = spent.toFixed(2).replace('.', ',') + ' €';
+        const paidTxt = paid.toFixed(2).replace('.', ',') + ' €';
 
         if (diff < -0.005) {
+          const debtAbs = Math.abs(diff).toFixed(2).replace('.', ',') + ' €';
           box.className = 'rounded-2xl p-4 border-2 border-red-200 bg-red-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition';
-          desc.className = 'text-sm font-bold text-red-800';
-          desc.textContent = `Gasta ${formatPlainEuro(spent)} y paga ${formatPlainEuro(paid)} → Deja a deber ${formatPlainEuro(Math.abs(diff))}`;
+          desc.className = 'text-sm font-bold text-red-700';
+          desc.textContent = `Gasta ${spentTxt} y paga ${paidTxt} → Deja a deber ${debtAbs}`;
           amtEl.className = 'text-2xl sm:text-3xl font-black text-red-600 tracking-tight';
+          amtEl.textContent = `−${debtAbs}`;
         } else if (diff > 0.005) {
+          const creditTxt = diff.toFixed(2).replace('.', ',') + ' €';
           box.className = 'rounded-2xl p-4 border-2 border-emerald-200 bg-emerald-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition';
           desc.className = 'text-sm font-bold text-emerald-800';
-          desc.textContent = `Gasta ${formatPlainEuro(spent)} y paga ${formatPlainEuro(paid)} → Deja a favor ${formatPlainEuro(diff)}`;
+          desc.textContent = `Gasta ${spentTxt} y paga ${paidTxt} → Aporta de más ${creditTxt}`;
           amtEl.className = 'text-2xl sm:text-3xl font-black text-emerald-600 tracking-tight';
+          amtEl.textContent = `+${creditTxt}`;
         } else {
-          box.className = 'rounded-2xl p-4 border-2 border-amber-200 bg-amber-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition';
-          desc.className = 'text-sm font-bold text-amber-900';
-          desc.textContent = 'Gasta y paga coinciden (0,00 € de diferencia): no es necesario guardarlo.';
-          amtEl.className = 'text-2xl sm:text-3xl font-black text-amber-700 tracking-tight';
+          box.className = 'rounded-2xl p-4 border-2 border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition';
+          desc.className = 'text-sm font-bold text-slate-600';
+          desc.textContent = `Gasta ${spentTxt} y paga ${paidTxt} → Coinciden (sin diferencia)`;
+          amtEl.className = 'text-2xl sm:text-3xl font-black text-slate-500 tracking-tight';
+          amtEl.textContent = '0,00 €';
         }
       }
 
-      // --- Navigation ---
       function switchTab(tabName) {
         currentTab = tabName;
         document.querySelectorAll('.nav-tab').forEach(btn => {
-          if (btn.dataset.tab === tabName) {
-            btn.classList.remove('tab-inactive');
-            btn.classList.add('tab-active');
-          } else {
-            btn.classList.remove('tab-active');
-            btn.classList.add('tab-inactive');
-          }
+          const isTarget = btn.dataset.tab === tabName;
+          btn.classList.toggle('tab-active', isTarget);
+          btn.classList.toggle('tab-inactive', !isTarget);
         });
 
         document.getElementById('tab-register').classList.toggle('hidden', tabName !== 'register');
         document.getElementById('tab-profile').classList.toggle('hidden', tabName !== 'profile');
         document.getElementById('tab-summary').classList.toggle('hidden', tabName !== 'summary');
 
-        if (tabName === 'register') renderRegisterTab();
         if (tabName === 'profile') renderProfileTab();
         if (tabName === 'summary') renderSummaryTab();
+        if (tabName === 'register') renderRecentMovements();
       }
 
-      // --- Render All ---
       function renderAll() {
-        updateCloudStatus(cloudSyncUrl ? 'connected' : 'local');
-        const banner = document.getElementById('sample-data-banner');
-        banner.classList.toggle('hidden', !state.isSample);
-
-        renderRegisterTab();
-        renderProfileTab();
-        renderSummaryTab();
-      }
-
-      // --- Tab 1: Register Movement ---
-      function renderRegisterTab() {
-        renderPersonComboboxList(document.getElementById('mov-person-search').value);
-        updateSelectedPersonPreview();
+        updateHeaderCounts();
+        document.getElementById('sample-data-banner').classList.toggle('hidden', !state.isSample);
+        renderPersonDropdown('');
+        updateSelectedPersonBalancePreview();
         updateDifferencePreview();
         renderRecentMovements();
+        if (currentTab === 'profile') renderProfileTab();
+        if (currentTab === 'summary') renderSummaryTab();
       }
 
-      function renderPersonComboboxList(filterText = '') {
+      function renderPersonDropdown(filterText = '') {
         const listEl = document.getElementById('person-dropdown-list');
+        const q = filterText.trim().toLowerCase();
         const sorted = getSortedPeople();
-        const query = filterText.trim().toLowerCase();
-        const filtered = query
-          ? sorted.filter(p => p.name.toLowerCase().includes(query))
+        const filtered = q
+          ? sorted.filter(p => p.name.toLowerCase().includes(q) || `nivel ${normalizeLevel(p.level)}`.includes(q))
           : sorted;
 
         if (filtered.length === 0) {
           listEl.innerHTML = `
-            <div class="p-3 text-xs text-slate-500 flex items-center justify-between">
-              <span>No se encontró "${escapeHTML(filterText)}"</span>
-              <button type="button" id="inline-create-person-btn" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white font-bold hover:bg-indigo-700">
-                + Crear "${escapeHTML(filterText)}"
+            <div class="p-4 text-center text-sm text-slate-500">
+              No hay coincidencias con "<strong>${escapeHTML(filterText)}</strong>".
+              <button type="button" id="dropdown-create-person-btn" class="mt-2 w-full py-2 px-3 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-xs hover:bg-indigo-100 transition">
+                + Crear "${escapeHTML(filterText.trim())}"
               </button>
             </div>
           `;
-          const inlineBtn = document.getElementById('inline-create-person-btn');
-          if (inlineBtn) {
-            inlineBtn.addEventListener('click', () => {
-              const newName = filterText.trim();
-              if (newName) {
-                const created = addNewPerson(newName);
-                selectPersonInCombobox(created.id);
-                listEl.classList.add('hidden');
-              }
+          const createBtn = document.getElementById('dropdown-create-person-btn');
+          if (createBtn) {
+            createBtn.addEventListener('click', () => {
+              openNewPersonModal(filterText.trim());
+              listEl.classList.add('hidden');
             });
           }
           return;
@@ -1334,6 +1274,7 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
 
         listEl.innerHTML = filtered.map(person => {
           const bal = getPersonBalance(person.id);
+          const lvl = normalizeLevel(person.level);
           let balClass = 'text-slate-500';
           if (bal < -0.005) balClass = 'text-red-600 font-bold';
           else if (bal > 0.005) balClass = 'text-emerald-600 font-bold';
@@ -1341,8 +1282,11 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
           return `
             <button type="button" data-person-id="${person.id}"
               class="person-option-btn w-full text-left px-4 py-2.5 hover:bg-slate-50 flex items-center justify-between text-sm transition">
-              <span class="font-semibold text-slate-900">${escapeHTML(person.name)}</span>
-              <span class="text-xs ${balClass}">${formatEuro(bal)}</span>
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-md text-[11px] font-extrabold bg-slate-100 text-slate-700 shrink-0">N${lvl}</span>
+                <span class="font-semibold text-slate-900 truncate">${escapeHTML(person.name)}</span>
+              </div>
+              <span class="text-xs shrink-0 ml-2 ${balClass}">${formatEuro(bal)}</span>
             </button>
           `;
         }).join('');
@@ -1357,117 +1301,137 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
 
       function selectPersonInCombobox(personId) {
         const person = state.people.find(p => p.id === personId);
-        const searchInput = document.getElementById('mov-person-search');
         const hiddenInput = document.getElementById('mov-person-id');
-
-        if (person) {
-          hiddenInput.value = person.id;
-          searchInput.value = person.name;
-          selectedProfilePersonId = person.id;
-        } else {
+        const searchInput = document.getElementById('mov-person-search');
+        if (!person) {
           hiddenInput.value = '';
           searchInput.value = '';
-        }
-        updateSelectedPersonPreview();
-      }
-
-      function updateSelectedPersonPreview() {
-        const personId = document.getElementById('mov-person-id').value;
-        const previewBox = document.getElementById('selected-person-balance-preview');
-        const previewVal = document.getElementById('selected-person-balance-value');
-
-        if (!personId) {
-          previewBox.classList.add('hidden');
+          updateSelectedPersonBalancePreview();
           return;
         }
+        hiddenInput.value = person.id;
+        searchInput.value = `[N${normalizeLevel(person.level)}] ${person.name}`;
+        updateSelectedPersonBalancePreview();
+      }
 
-        const bal = getPersonBalance(personId);
-        previewBox.classList.remove('hidden');
-        previewVal.textContent = formatEuro(bal);
-
-        if (bal < -0.005) {
-          previewVal.className = 'font-extrabold text-red-600';
-        } else if (bal > 0.005) {
-          previewVal.className = 'font-extrabold text-emerald-600';
-        } else {
-          previewVal.className = 'font-bold text-slate-600';
+      function updateSelectedPersonBalancePreview() {
+        const personId = document.getElementById('mov-person-id').value;
+        const previewEl = document.getElementById('selected-person-balance-preview');
+        const valEl = document.getElementById('selected-person-balance-value');
+        if (!personId) {
+          previewEl.classList.add('hidden');
+          return;
         }
+        const bal = getPersonBalance(personId);
+        previewEl.classList.remove('hidden');
+        valEl.textContent = formatEuro(bal);
+        valEl.className = 'font-extrabold ' + (bal < -0.005 ? 'text-red-600' : bal > 0.005 ? 'text-emerald-600' : 'text-slate-700');
+      }
+
+      function renderPostSaveCard(person, movement, updatedBalance) {
+        const card = document.getElementById('post-save-card');
+        const nameEl = document.getElementById('post-save-person-name');
+        const detailEl = document.getElementById('post-save-mov-detail');
+        const balEl = document.getElementById('post-save-updated-balance');
+
+        lastSavedPersonId = person.id;
+        nameEl.textContent = `[Nivel ${normalizeLevel(person.level)}] ${person.name}`;
+
+        const spentTxt = (movement.spent || 0).toFixed(2).replace('.', ',') + ' €';
+        const paidTxt = (movement.paid || 0).toFixed(2).replace('.', ',') + ' €';
+        const diffTxt = formatEuro(movement.amount);
+        detailEl.textContent = `${formatDateES(movement.date)} · Gasta ${spentTxt} · Paga ${paidTxt} · Apunte: ${diffTxt}`;
+
+        balEl.textContent = formatEuro(updatedBalance);
+        if (updatedBalance < -0.005) {
+          balEl.className = 'text-2xl sm:text-3xl font-black tracking-tight text-red-400';
+        } else if (updatedBalance > 0.005) {
+          balEl.className = 'text-2xl sm:text-3xl font-black tracking-tight text-emerald-400';
+        } else {
+          balEl.className = 'text-2xl sm:text-3xl font-black tracking-tight text-white';
+        }
+
+        card.classList.remove('hidden');
       }
 
       function renderRecentMovements() {
         const container = document.getElementById('recent-movements-list');
         const recent = [...state.movements]
           .sort((a, b) => {
-            if ((b.createdAt || 0) !== (a.createdAt || 0)) return (b.createdAt || 0) - (a.createdAt || 0);
-            return b.date.localeCompare(a.date);
+            if (b.date !== a.date) return b.date.localeCompare(a.date);
+            return (b.createdAt || 0) - (a.createdAt || 0);
           })
           .slice(0, 8);
 
         if (recent.length === 0) {
-          container.innerHTML = `<p class="text-sm text-slate-400 py-4 text-center">Aún no hay movimientos registrados.</p>`;
+          container.innerHTML = `<p class="py-6 text-center text-sm text-slate-400">Todavía no hay movimientos registrados.</p>`;
           return;
         }
 
-        container.innerHTML = recent.map(mov => {
-          const person = state.people.find(p => p.id === mov.personId);
-          const personName = person ? person.name : 'Persona eliminada';
-          const isDebt = mov.amount < -0.005;
-          const isCredit = mov.amount > 0.005;
-          const amountClass = isDebt ? 'text-red-600 bg-red-50' : (isCredit ? 'text-emerald-600 bg-emerald-50' : 'text-slate-600 bg-slate-100');
+        container.innerHTML = recent.map(m => {
+          const person = state.people.find(p => p.id === m.personId);
+          const name = person ? person.name : 'Persona eliminada';
+          const lvl = person ? normalizeLevel(person.level) : '0';
+          const isDebt = m.amount < -0.005;
+          const isCredit = m.amount > 0.005;
+          const badgeClass = isDebt
+            ? 'bg-red-50 text-red-700 border-red-200'
+            : isCredit
+              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+              : 'bg-slate-100 text-slate-600 border-slate-200';
 
-          const spentPaidText = (typeof mov.spent === 'number' && typeof mov.paid === 'number' && (mov.spent > 0 || mov.paid > 0))
-            ? `Gasta ${formatPlainEuro(mov.spent)} · Paga ${formatPlainEuro(mov.paid)}`
-            : (isDebt ? 'Deuda importada' : 'Aporte importado');
+          const hasBreakdown = typeof m.spent === 'number' && typeof m.paid === 'number';
+          const breakdownTxt = hasBreakdown
+            ? `Gasta ${m.spent.toFixed(2).replace('.', ',')} € · Paga ${m.paid.toFixed(2).replace('.', ',')} €`
+            : '';
 
           return `
             <div class="py-3 flex items-center justify-between gap-3">
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-2">
-                  <button type="button" data-goto-person="${mov.personId}" class="font-bold text-sm text-slate-900 hover:underline truncate">
-                    ${escapeHTML(personName)}
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-slate-100 text-slate-700">N${lvl}</span>
+                  <button type="button" data-open-profile="${m.personId}" class="font-bold text-sm text-slate-900 hover:underline truncate">
+                    ${escapeHTML(name)}
                   </button>
-                  <span class="text-xs text-slate-400">· ${formatDateES(mov.date)}</span>
+                  <span class="text-xs text-slate-400">${formatDateES(m.date)}</span>
+                  ${m.recorder ? `<span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-medium">${escapeHTML(m.recorder)}</span>` : ''}
                 </div>
-                <p class="text-xs text-slate-500 truncate mt-0.5">
-                  ${spentPaidText}${mov.note ? ` — "${escapeHTML(mov.note)}"` : ''}${mov.recorder ? ` · Anotado por: <strong>${escapeHTML(mov.recorder)}</strong>` : ''}
-                </p>
+                ${(breakdownTxt || m.note) ? `<p class="text-xs text-slate-500 truncate mt-0.5">${escapeHTML([breakdownTxt, m.note].filter(Boolean).join(' · '))}</p>` : ''}
               </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="px-2.5 py-1 rounded-lg text-xs sm:text-sm font-extrabold ${amountClass}">
-                  ${formatEuro(mov.amount)}
-                </span>
-                <button type="button" data-delete-mov="${mov.id}" title="Eliminar apunte"
-                  class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                </button>
-              </div>
+              <span class="shrink-0 px-2.5 py-1 rounded-lg border text-xs sm:text-sm font-extrabold ${badgeClass}">
+                ${formatEuro(m.amount)}
+              </span>
             </div>
           `;
         }).join('');
 
-        container.querySelectorAll('[data-goto-person]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            selectedProfilePersonId = btn.dataset.gotoPerson;
+        container.querySelectorAll('[data-open-profile]').forEach(el => {
+          el.addEventListener('click', () => {
+            selectedProfilePersonId = el.dataset.openProfile;
             switchTab('profile');
           });
         });
-
-        container.querySelectorAll('[data-delete-mov]').forEach(btn => {
-          btn.addEventListener('click', () => deleteMovement(btn.dataset.deleteMov));
-        });
       }
 
-      // --- Tab 2: Individual Profile ---
       function renderProfileTab() {
-        const select = document.getElementById('profile-person-select');
         const sorted = getSortedPeople();
+        const select = document.getElementById('profile-person-select');
+        const tbody = document.getElementById('profile-history-tbody');
+        const countEl = document.getElementById('profile-mov-count');
+        const balAmountEl = document.getElementById('profile-balance-amount');
+        const balLabelEl = document.getElementById('profile-balance-label');
+        const balBoxEl = document.getElementById('profile-balance-box');
+        const profileLevelSel = document.getElementById('profile-level-select');
 
         if (sorted.length === 0) {
-          select.innerHTML = `<option value="">No hay personas registradas</option>`;
-          document.getElementById('profile-balance-amount').textContent = '0,00 €';
-          document.getElementById('profile-history-tbody').innerHTML = `
-            <tr><td colspan="7" class="py-8 text-center text-sm text-slate-400">Añade una persona desde la pestaña Registrar para empezar.</td></tr>
-          `;
+          select.innerHTML = `<option value="">Sin personas registradas</option>`;
+          balAmountEl.textContent = '0,00 €';
+          balAmountEl.className = 'text-3xl sm:text-4xl font-black tracking-tight mt-1 text-slate-400';
+          balLabelEl.textContent = 'Añade una persona';
+          balLabelEl.className = 'inline-flex items-center w-fit mt-2 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-500';
+          balBoxEl.className = 'md:w-72 rounded-2xl p-5 border-2 border-slate-200 bg-slate-50 flex flex-col justify-center';
+          countEl.textContent = '0 movimientos';
+          tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-sm text-slate-400">No hay personas todavía. Usa el botón "+ Nueva persona" en Registrar.</td></tr>`;
           return;
         }
 
@@ -1475,90 +1439,74 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
           selectedProfilePersonId = sorted[0].id;
         }
 
+        const currentPerson = sorted.find(p => p.id === selectedProfilePersonId);
+        if (profileLevelSel && currentPerson) {
+          profileLevelSel.value = normalizeLevel(currentPerson.level);
+        }
+
         select.innerHTML = sorted.map(p => {
           const bal = getPersonBalance(p.id);
-          return `<option value="${p.id}" ${p.id === selectedProfilePersonId ? 'selected' : ''}>${escapeHTML(p.name)} (${formatEuro(bal)})</option>`;
+          const lvl = normalizeLevel(p.level);
+          return `<option value="${p.id}" ${p.id === selectedProfilePersonId ? 'selected' : ''}>[Nivel ${lvl}] ${escapeHTML(p.name)} (${formatEuro(bal)})</option>`;
         }).join('');
 
         const bal = getPersonBalance(selectedProfilePersonId);
-        const box = document.getElementById('profile-balance-box');
-        const amountEl = document.getElementById('profile-balance-amount');
-        const labelEl = document.getElementById('profile-balance-label');
-
-        amountEl.textContent = formatEuro(bal);
+        balAmountEl.textContent = formatEuro(bal);
 
         if (bal < -0.005) {
-          box.className = 'md:w-72 rounded-2xl p-5 border-2 border-red-200 bg-red-50/60 flex flex-col justify-center';
-          amountEl.className = 'text-3xl sm:text-4xl font-black tracking-tight mt-1 text-red-600';
-          labelEl.className = 'inline-flex items-center w-fit mt-2 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-100 text-red-700';
-          labelEl.textContent = 'Debe al club';
+          balAmountEl.className = 'text-3xl sm:text-4xl font-black tracking-tight mt-1 text-red-600';
+          balLabelEl.textContent = 'Debe al club';
+          balLabelEl.className = 'inline-flex items-center w-fit mt-2 px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700';
+          balBoxEl.className = 'md:w-72 rounded-2xl p-5 border-2 border-red-200 bg-red-50/60 flex flex-col justify-center';
         } else if (bal > 0.005) {
-          box.className = 'md:w-72 rounded-2xl p-5 border-2 border-emerald-200 bg-emerald-50/60 flex flex-col justify-center';
-          amountEl.className = 'text-3xl sm:text-4xl font-black tracking-tight mt-1 text-emerald-600';
-          labelEl.className = 'inline-flex items-center w-fit mt-2 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700';
-          labelEl.textContent = 'Saldo a favor';
+          balAmountEl.className = 'text-3xl sm:text-4xl font-black tracking-tight mt-1 text-emerald-600';
+          balLabelEl.textContent = 'Saldo a favor (remanente)';
+          balLabelEl.className = 'inline-flex items-center w-fit mt-2 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+          balBoxEl.className = 'md:w-72 rounded-2xl p-5 border-2 border-emerald-200 bg-emerald-50/60 flex flex-col justify-center';
         } else {
-          box.className = 'md:w-72 rounded-2xl p-5 border-2 border-slate-200 bg-slate-50 flex flex-col justify-center';
-          amountEl.className = 'text-3xl sm:text-4xl font-black tracking-tight mt-1 text-slate-900';
-          labelEl.className = 'inline-flex items-center w-fit mt-2 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
-          labelEl.textContent = 'Al día';
+          balAmountEl.className = 'text-3xl sm:text-4xl font-black tracking-tight mt-1 text-slate-800';
+          balLabelEl.textContent = 'Al día (sin deuda ni remanente)';
+          balLabelEl.className = 'inline-flex items-center w-fit mt-2 px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
+          balBoxEl.className = 'md:w-72 rounded-2xl p-5 border-2 border-slate-200 bg-slate-50 flex flex-col justify-center';
         }
 
-        const chronological = [...state.movements]
-          .filter(m => m.personId === selectedProfilePersonId)
-          .sort((a, b) => {
-            if (a.date !== b.date) return a.date.localeCompare(b.date);
-            return (a.createdAt || 0) - (b.createdAt || 0);
-          });
+        const movsDesc = getPersonMovementsSorted(selectedProfilePersonId);
+        countEl.textContent = `${movsDesc.length} ${movsDesc.length === 1 ? 'movimiento' : 'movimientos'}`;
 
-        let running = 0;
-        const withRunning = chronological.map(m => {
-          running = Math.round((running + (Number(m.amount) || 0)) * 100) / 100;
-          return { ...m, runningBalance: running };
-        }).reverse();
-
-        document.getElementById('profile-mov-count').textContent =
-          `${withRunning.length} ${withRunning.length === 1 ? 'movimiento' : 'movimientos'}`;
-
-        const tbody = document.getElementById('profile-history-tbody');
-        if (withRunning.length === 0) {
-          tbody.innerHTML = `
-            <tr><td colspan="7" class="py-10 text-center text-sm text-slate-400">Esta persona aún no tiene movimientos registrados.</td></tr>
-          `;
+        if (movsDesc.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-sm text-slate-400">Esta persona aún no tiene movimientos registrados.</td></tr>`;
           return;
         }
 
-        tbody.innerHTML = withRunning.map(m => {
+        const movsAsc = [...movsDesc].reverse();
+        let running = 0;
+        const runningById = {};
+        movsAsc.forEach(m => {
+          running += Number(m.amount) || 0;
+          runningById[m.id] = running;
+        });
+
+        tbody.innerHTML = movsDesc.map(m => {
           const isDebt = m.amount < -0.005;
           const isCredit = m.amount > 0.005;
-          const amtClass = isDebt ? 'text-red-600' : (isCredit ? 'text-emerald-600' : 'text-slate-600');
-          const runClass = m.runningBalance < -0.005 ? 'text-red-600' : (m.runningBalance > 0.005 ? 'text-emerald-600' : 'text-slate-600');
+          const amtColor = isDebt ? 'text-red-600 font-extrabold' : isCredit ? 'text-emerald-600 font-extrabold' : 'text-slate-600 font-bold';
+          const afterBal = runningById[m.id] || 0;
+          const afterColor = afterBal < -0.005 ? 'text-red-600 font-bold' : afterBal > 0.005 ? 'text-emerald-600 font-bold' : 'text-slate-700 font-semibold';
 
-          const spentCell = typeof m.spent === 'number' ? formatPlainEuro(m.spent) : '—';
-          const paidCell = typeof m.paid === 'number' ? formatPlainEuro(m.paid) : '—';
+          const spentCell = typeof m.spent === 'number' ? `${m.spent.toFixed(2).replace('.', ',')} €` : '—';
+          const paidCell = typeof m.paid === 'number' ? `${m.paid.toFixed(2).replace('.', ',')} €` : '—';
+          const metaParts = [m.recorder, m.note].filter(Boolean).join(' · ');
 
           return `
-            <tr class="hover:bg-slate-50/70 transition">
-              <td class="py-3.5 px-4 font-semibold text-slate-800 whitespace-nowrap">
-                ${formatDateES(m.date)}
-                <div class="sm:hidden text-[11px] text-slate-400 font-normal mt-0.5">
-                  ${m.recorder ? escapeHTML(m.recorder) : ''} ${m.note ? `· ${escapeHTML(m.note)}` : ''}
-                </div>
-              </td>
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-3.5 px-4 font-semibold text-slate-800 whitespace-nowrap">${formatDateES(m.date)}</td>
               <td class="py-3.5 px-3 text-right text-slate-700 font-medium whitespace-nowrap">${spentCell}</td>
-              <td class="py-3.5 px-3 text-right text-slate-700 font-medium whitespace-nowrap">${paidCell}</td>
-              <td class="py-3.5 px-4 text-right font-extrabold whitespace-nowrap ${amtClass}">
-                ${formatEuro(m.amount)}
-              </td>
-              <td class="py-3.5 px-4 text-right font-bold whitespace-nowrap ${runClass}">
-                ${formatEuro(m.runningBalance)}
-              </td>
-              <td class="py-3.5 px-4 text-xs text-slate-500 hidden sm:table-cell">
-                ${m.recorder ? `<span class="text-[11px] font-bold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md mr-1.5">${escapeHTML(m.recorder)}</span>` : ''}
-                ${m.note ? `<span class="text-slate-700">${escapeHTML(m.note)}</span>` : (!m.recorder ? '<span class="text-slate-300">—</span>' : '')}
-              </td>
+              <td class="py-3.5 px-3 text-right text-indigo-700 font-semibold whitespace-nowrap">${paidCell}</td>
+              <td class="py-3.5 px-4 text-right whitespace-nowrap ${amtColor}">${formatEuro(m.amount)}</td>
+              <td class="py-3.5 px-4 text-right whitespace-nowrap ${afterColor}">${formatEuro(afterBal)}</td>
+              <td class="py-3.5 px-4 text-xs text-slate-500 hidden sm:table-cell">${escapeHTML(metaParts || '—')}</td>
               <td class="py-3.5 px-3 text-center">
-                <button type="button" data-delete-mov="${m.id}" title="Borrar apunte"
+                <button type="button" data-delete-mov="${m.id}" title="Eliminar movimiento"
                   class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                 </button>
@@ -1572,45 +1520,44 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
         });
       }
 
-      // --- Tab 3: Summary & Importer ---
       function renderSummaryTab() {
-        const sorted = getSortedPeople();
+        const sortedPeople = getSortedPeople();
         let totalDebt = 0;
         let debtCount = 0;
         let totalCredit = 0;
         let creditCount = 0;
 
-        const enriched = sorted.map(person => {
-          const movs = getPersonMovements(person.id);
-          const balance = getPersonBalance(person.id);
-          if (balance < -0.005) {
-            totalDebt += balance;
+        const enriched = sortedPeople.map(p => {
+          const bal = getPersonBalance(p.id);
+          const movs = getPersonMovementsSorted(p.id);
+          if (bal < -0.005) {
+            totalDebt += bal;
             debtCount++;
-          } else if (balance > 0.005) {
-            totalCredit += balance;
+          } else if (bal > 0.005) {
+            totalCredit += bal;
             creditCount++;
           }
           return {
-            ...person,
-            balance,
+            ...p,
+            balance: bal,
             count: movs.length,
-            lastDate: movs.length > 0 ? movs[0].date : null
+            lastDate: movs[0]?.date || ''
           };
         });
 
-        const net = Math.round((totalCredit + totalDebt) * 100) / 100;
-
-        document.getElementById('kpi-total-debt').textContent = formatEuro(totalDebt);
-        document.getElementById('kpi-debt-count').textContent = `${debtCount} ${debtCount === 1 ? 'persona debe' : 'personas deben'}`;
-        document.getElementById('kpi-total-credit').textContent = formatEuro(totalCredit);
-        document.getElementById('kpi-credit-count').textContent = `${creditCount} ${creditCount === 1 ? 'persona con remanente' : 'personas con remanente'}`;
-
+        const netBalance = totalDebt + totalCredit;
+        document.getElementById('kpi-total-debt').textContent = formatEuro(totalDebt, false);
+        document.getElementById('kpi-debt-count').textContent = `${debtCount} ${debtCount === 1 ? 'persona con deuda' : 'personas con deuda'}`;
+        document.getElementById('kpi-total-credit').textContent = formatEuro(totalCredit, true);
+        document.getElementById('kpi-credit-count').textContent = `${creditCount} ${creditCount === 1 ? 'persona con saldo a favor' : 'personas con saldo a favor'}`;
         const netEl = document.getElementById('kpi-net-balance');
-        netEl.textContent = formatEuro(net);
-        netEl.className = `text-2xl sm:text-3xl font-black mt-1 ${net < -0.005 ? 'text-red-600' : (net > 0.005 ? 'text-emerald-600' : 'text-slate-900')}`;
+        netEl.textContent = formatEuro(netBalance, true);
+        netEl.className = 'text-2xl sm:text-3xl font-black mt-1 ' + (netBalance < -0.005 ? 'text-red-600' : netBalance > 0.005 ? 'text-emerald-600' : 'text-slate-900');
 
         const searchQuery = document.getElementById('summary-search-input').value.trim().toLowerCase();
         const filtered = enriched.filter(item => {
+          const itemLvl = normalizeLevel(item.level);
+          if (currentLevelFilter !== 'all' && itemLvl !== currentLevelFilter) return false;
           if (searchQuery && !item.name.toLowerCase().includes(searchQuery)) return false;
           if (currentBalanceFilter === 'debt') return item.balance < -0.005;
           if (currentBalanceFilter === 'credit') return item.balance > 0.005;
@@ -1620,18 +1567,22 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
 
         const tbody = document.getElementById('summary-balances-tbody');
         if (filtered.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-sm text-slate-400">No hay personas que coincidan con este filtro.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-sm text-slate-400">No hay personas que coincidan con este filtro.</td></tr>`;
           return;
         }
 
         tbody.innerHTML = filtered.map(item => {
+          const lvl = normalizeLevel(item.level);
           let balClass = 'text-slate-600 bg-slate-100';
           if (item.balance < -0.005) balClass = 'text-red-700 bg-red-50 border border-red-200';
           else if (item.balance > 0.005) balClass = 'text-emerald-700 bg-emerald-50 border border-emerald-200';
 
           return `
             <tr data-open-profile="${item.id}" class="hover:bg-slate-50 cursor-pointer transition">
-              <td class="py-3.5 px-5 font-bold text-slate-900">${escapeHTML(item.name)}</td>
+              <td class="py-3.5 px-4 text-center">
+                <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-md text-xs font-extrabold bg-slate-100 text-slate-700">N${lvl}</span>
+              </td>
+              <td class="py-3.5 px-4 font-bold text-slate-900">${escapeHTML(item.name)}</td>
               <td class="py-3.5 px-4 text-xs text-slate-500 hidden sm:table-cell">${item.lastDate ? formatDateES(item.lastDate) : 'Sin apuntes'}</td>
               <td class="py-3.5 px-4 text-center text-xs font-semibold text-slate-500">${item.count}</td>
               <td class="py-3.5 px-5 text-right">
@@ -1643,17 +1594,17 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
           `;
         }).join('');
 
-        tbody.querySelectorAll('[data-open-profile]').forEach(row => {
-          row.addEventListener('click', () => {
-            selectedProfilePersonId = row.dataset.openProfile;
+        tbody.querySelectorAll('[data-open-profile]').forEach(tr => {
+          tr.addEventListener('click', () => {
+            selectedProfilePersonId = tr.dataset.openProfile;
             switchTab('profile');
           });
         });
       }
 
-      // --- Mutations ---
-      function addNewPerson(rawName) {
+      function addNewPerson(rawName, level = '0') {
         const cleanName = rawName.trim().replace(/\s+/g, ' ');
+        const cleanLevel = normalizeLevel(level);
         const existing = state.people.find(p => p.name.toLowerCase() === cleanName.toLowerCase());
         if (existing) {
           showToast(`"${existing.name}" ya existía en el listado.`, 'info');
@@ -1661,128 +1612,189 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
         }
         const newPerson = {
           id: generateId('p'),
-          name: cleanName
+          name: cleanName,
+          level: cleanLevel
         };
         state.people.push(newPerson);
         state.isSample = false;
         saveLocalState();
         postToGoogleSheets({ action: 'addPerson', person: newPerson });
         renderAll();
-        showToast(`Persona "${cleanName}" añadida correctamente.`);
+        showToast(`Persona "${cleanName}" (Nivel ${cleanLevel}) añadida correctamente.`);
         return newPerson;
       }
 
-      async function deleteMovement(movId) {
-        const ok = await showConfirm('Eliminar apunte', '¿Seguro que quieres borrar este movimiento del histórico? El saldo se recalculará automáticamente.');
-        if (!ok) return;
+      function updatePersonLevel(personId, newLevel) {
+        const person = state.people.find(p => p.id === personId);
+        if (!person) return;
+        const cleanLevel = normalizeLevel(newLevel);
+        person.level = cleanLevel;
+        saveLocalState();
+        postToGoogleSheets({
+          action: 'updatePersonLevel',
+          personId: person.id,
+          personName: person.name,
+          level: cleanLevel
+        });
+        renderAll();
+        showToast(`Nivel de ${person.name} actualizado a Nivel ${cleanLevel}.`);
+      }
 
+      function handleMovementSubmit(e) {
+        e.preventDefault();
+        const personId = document.getElementById('mov-person-id').value;
+        const dateVal = document.getElementById('mov-date').value;
+        const noteVal = document.getElementById('mov-note').value.trim();
+
+        if (!personId) {
+          showToast('Selecciona o crea una persona antes de guardar.', 'error');
+          document.getElementById('mov-person-search').focus();
+          return;
+        }
+        if (!dateVal) {
+          showToast('Indica una fecha válida.', 'error');
+          return;
+        }
+
+        const person = state.people.find(p => p.id === personId);
+        if (!person) {
+          showToast('La persona seleccionada no existe.', 'error');
+          return;
+        }
+
+        const spent = getSpentInputValue();
+        const paid = getPaidInputValue();
+        const amount = Math.round((paid - spent) * 100) / 100;
+
+        if (Math.abs(amount) < 0.005) {
+          showToast('Gasta y paga coinciden (0,00 € de diferencia). No hace falta anotarlo.', 'info');
+          return;
+        }
+
+        const recorderName = getRecorderValue();
+        if (recorderName) saveRecorderName(recorderName);
+
+        const newMov = {
+          id: generateId('m'),
+          personId,
+          date: dateVal,
+          spent,
+          paid,
+          amount,
+          note: noteVal,
+          recorder: recorderName,
+          createdAt: Date.now()
+        };
+
+        state.movements.push(newMov);
+        state.isSample = false;
+        saveLocalState();
+        postToGoogleSheets({ action: 'addMovement', movement: newMov, personName: person.name });
+
+        const updatedBalance = getPersonBalance(personId);
+
+        document.getElementById('mov-paid').value = '0.00';
+        document.getElementById('mov-spent-custom').value = '';
+        document.getElementById('mov-note').value = '';
+        updateSelectedPersonBalancePreview();
+        updateDifferencePreview();
+        renderRecentMovements();
+        renderPostSaveCard(person, newMov, updatedBalance);
+
+        showToast(`Guardado para ${person.name} (${formatEuro(amount)}).`);
+      }
+
+      async function deleteMovement(movId) {
+        const confirmed = await showConfirmModal(
+          'Eliminar movimiento',
+          '¿Seguro que quieres borrar este apunte? El saldo de la persona se recalculará automáticamente.'
+        );
+        if (!confirmed) return;
         state.movements = state.movements.filter(m => m.id !== movId);
         saveLocalState();
         postToGoogleSheets({ action: 'deleteMovement', movementId: movId });
         renderAll();
-        showToast('Movimiento eliminado.');
+        showToast('Movimiento eliminado.', 'info');
       }
 
       async function deletePerson(personId) {
         const person = state.people.find(p => p.id === personId);
         if (!person) return;
-        const ok = await showConfirm(
+        const confirmed = await showConfirmModal(
           `Eliminar a ${person.name}`,
-          'Se eliminará esta persona y todos sus movimientos históricos. Esta acción no se puede deshacer.'
+          'Se borrará esta persona y todo su histórico de movimientos. Esta acción no se puede deshacer.'
         );
-        if (!ok) return;
-
+        if (!confirmed) return;
         state.people = state.people.filter(p => p.id !== personId);
         state.movements = state.movements.filter(m => m.personId !== personId);
-        selectedProfilePersonId = null;
+        if (selectedProfilePersonId === personId) selectedProfilePersonId = null;
         saveLocalState();
-        postToGoogleSheets({ action: 'deletePerson', personId });
+        postToGoogleSheets({ action: 'deletePerson', personId: person.id, personName: person.name });
         renderAll();
-        showToast(`Se ha eliminado a ${person.name}.`);
+        showToast(`"${person.name}" eliminado.`, 'info');
       }
 
-      // --- Smart Importer (Numbers Copy/Paste & CSV) ---
-      function parseDateHeader(headerStr, fallbackIndex) {
+      function parseDelimitedText(text) {
+        const lines = text.split(/\r?\n/).filter(line => line.trim() !== '');
+        if (lines.length === 0) return [];
+        const delimiter = lines[0].includes('\t') ? '\t' : (lines[0].includes(';') ? ';' : ',');
+        return lines.map(line => line.split(delimiter).map(cell => cell.trim().replace(/^"|"$/g, '')));
+      }
+
+      function parseEuroNumber(raw) {
+        if (raw === undefined || raw === null) return null;
+        let cleaned = String(raw).trim();
+        if (!cleaned || cleaned === '-' || cleaned === '—') return null;
+        cleaned = cleaned.replace(/[€\s]/g, '');
+        if (cleaned.includes(',') && cleaned.includes('.')) {
+          cleaned = cleaned.replace(/\./g, '').replace(',', '.');
+        } else if (cleaned.includes(',')) {
+          cleaned = cleaned.replace(',', '.');
+        }
+        const num = parseFloat(cleaned);
+        return Number.isNaN(num) ? null : Math.round(num * 100) / 100;
+      }
+
+      function parseDateHeader(headerStr, colIndex) {
         const clean = (headerStr || '').trim();
-        const dmy = clean.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
-        if (dmy) {
-          const day = dmy[1].padStart(2, '0');
-          const month = dmy[2].padStart(2, '0');
-          let year = dmy[3];
+        if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) return clean;
+        const dmMatch = clean.match(/^(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?$/);
+        if (dmMatch) {
+          const day = dmMatch[1].padStart(2, '0');
+          const month = dmMatch[2].padStart(2, '0');
+          let year = dmMatch[3] ? dmMatch[3] : String(new Date().getFullYear());
           if (year.length === 2) year = '20' + year;
           return `${year}-${month}-${day}`;
         }
-        const ymd = clean.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
-        if (ymd) {
-          return `${ymd[1]}-${ymd[2].padStart(2, '0')}-${ymd[3].padStart(2, '0')}`;
-        }
-        const dm = clean.match(/^(\d{1,2})[\/\-](\d{1,2})$/);
-        if (dm) {
-          return `2026-${dm[2].padStart(2, '0')}-${dm[1].padStart(2, '0')}`;
-        }
-        const d = new Date(Date.now() - fallbackIndex * 86400000);
+        const d = new Date();
+        d.setDate(d.getDate() - colIndex);
         return d.toISOString().slice(0, 10);
       }
 
-      function parseEuroNumber(cellStr) {
-        if (!cellStr) return null;
-        const raw = String(cellStr).replace(/€/g, '').trim();
-        if (!raw) return null;
-        let normalized = raw;
-        if (raw.includes(',') && raw.includes('.')) {
-          normalized = raw.replace(/\./g, '').replace(',', '.');
-        } else if (raw.includes(',')) {
-          normalized = raw.replace(',', '.');
-        }
-        const num = parseFloat(normalized);
-        if (isNaN(num) || Math.abs(num) < 0.001) return null;
-        return Math.round(num * 100) / 100;
-      }
-
-      function detectDelimiter(lines) {
-        const sample = lines.slice(0, 5).join('\n');
-        const tabs = (sample.match(/\t/g) || []).length;
-        const semicolons = (sample.match(/;/g) || []).length;
-        const commas = (sample.match(/,/g) || []).length;
-        if (tabs >= semicolons && tabs >= commas && tabs > 0) return '\t';
-        if (semicolons >= commas && semicolons > 0) return ';';
-        return ',';
-      }
-
-      function splitLine(line, delimiter) {
-        if (delimiter === '\t') return line.split('\t').map(c => c.trim());
-        const result = [];
-        let current = '';
-        let inQuotes = false;
-        for (let i = 0; i < line.length; i++) {
-          const ch = line[i];
-          if (ch === '"') {
-            inQuotes = !inQuotes;
-          } else if (ch === delimiter && !inQuotes) {
-            result.push(current.trim());
-            current = '';
-          } else {
-            current += ch;
-          }
-        }
-        result.push(current.trim());
-        return result;
-      }
-
-      function importFromRawText(rawText, invertSigns, mode) {
-        const lines = rawText
-          .split(/\r?\n/)
-          .map(l => l.trimEnd())
-          .filter(l => l.trim().length > 0);
-
-        if (lines.length < 2) {
-          showToast('Pega al menos una fila de cabecera (fechas) y una fila con nombres.', 'error');
+      function processImport() {
+        const raw = document.getElementById('import-raw-textarea').value.trim();
+        if (!raw) {
+          showToast('Pega primero los datos copiados de Numbers o sube un CSV.', 'error');
           return;
         }
 
-        const delimiter = detectDelimiter(lines);
-        const rows = lines.map(l => splitLine(l, delimiter));
-        const headers = rows[0];
+        const invertSigns = document.getElementById('invert-signs-checkbox').checked;
+        const mode = document.getElementById('import-mode-select').value;
+
+        const rows = parseDelimitedText(raw);
+        if (rows.length < 2) {
+          showToast('No se detectaron suficientes filas válidas.', 'error');
+          return;
+        }
+
+        let headerRowIndex = 0;
+        const firstRowText = rows[0].slice(0, 3).join(' ').toLowerCase();
+        if (/total|suma diarios/.test(firstRowText) && rows.length > 2) {
+          headerRowIndex = 1;
+        }
+
+        const headers = rows[headerRowIndex];
+        const dataStartIndex = headerRowIndex + 1;
 
         const isLedgerFormat = headers.length <= 7 &&
           headers.some(h => /fecha/i.test(h)) &&
@@ -1791,12 +1803,15 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
         const newPeople = mode === 'merge' ? [...state.people] : [];
         const newMovements = mode === 'merge' ? [...state.movements] : [];
 
-        function getOrCreatePerson(name) {
+        function getOrCreatePerson(name, level = '0') {
           const clean = name.trim().replace(/\s+/g, ' ');
+          const cleanLvl = normalizeLevel(level);
           let p = newPeople.find(item => item.name.toLowerCase() === clean.toLowerCase());
           if (!p) {
-            p = { id: generateId('p'), name: clean };
+            p = { id: generateId('p'), name: clean, level: cleanLvl };
             newPeople.push(p);
+          } else if (level !== undefined && level !== null && String(level).trim() !== '') {
+            p.level = cleanLvl;
           }
           return p;
         }
@@ -1806,14 +1821,16 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
         if (isLedgerFormat) {
           const dateIdx = headers.findIndex(h => /fecha/i.test(h));
           const nameIdx = headers.findIndex(h => /persona|nombre/i.test(h));
-          const amtIdx = headers.findIndex(h => /diferencia|importe|saldo|cantidad|euros/i.test(h));
+          const lvlIdx = headers.findIndex(h => /nivel/i.test(h));
+          const amtIdx = headers.findIndex(h => /diferencia|importe|saldo|cantidad|euros|neto/i.test(h));
           const noteIdx = headers.findIndex(h => /nota|detalle|concepto/i.test(h));
 
-          for (let r = 1; r < rows.length; r++) {
+          for (let r = dataStartIndex; r < rows.length; r++) {
             const row = rows[r];
             const personName = row[nameIdx];
             if (!personName) continue;
-            const person = getOrCreatePerson(personName);
+            const lvl = lvlIdx >= 0 ? row[lvlIdx] : '0';
+            const person = getOrCreatePerson(personName, lvl);
             let amt = parseEuroNumber(row[amtIdx]);
             if (amt === null) continue;
             if (invertSigns) amt = -amt;
@@ -1832,20 +1849,38 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
             importedMovsCount++;
           }
         } else {
-          // Matrix format (Col 0 = Name, Col 1..N = Dates)
-          const columnDates = [];
-          for (let c = 1; c < headers.length; c++) {
-            columnDates[c] = parseDateHeader(headers[c], c);
+          const sampleDataRows = rows.slice(dataStartIndex, dataStartIndex + 8);
+          const col0LooksLikeLevel = sampleDataRows.length > 0 &&
+            sampleDataRows.filter(r => /^[0-4]$/.test((r[0] || '').trim())).length >= Math.ceil(sampleDataRows.length / 2);
+
+          let levelCol = -1;
+          let nameCol = 0;
+          let firstDateCol = 1;
+
+          if (col0LooksLikeLevel || /nivel/i.test(headers[0] || '')) {
+            levelCol = 0;
+            nameCol = 1;
+            const col2Header = (headers[2] || '').trim().toLowerCase();
+            const col2IsTotal = /total|saldo|suma|acumulado/.test(col2Header) ||
+              (col2Header === '' && /\d{1,2}[\/\-]\d{1,2}/.test(headers[3] || ''));
+            firstDateCol = col2IsTotal ? 3 : 2;
           }
 
-          for (let r = 1; r < rows.length; r++) {
+          const columnDates = [];
+          for (let c = firstDateCol; c < headers.length; c++) {
+            columnDates[c] = parseDateHeader(headers[c], c - firstDateCol);
+          }
+
+          for (let r = dataStartIndex; r < rows.length; r++) {
             const row = rows[r];
-            const rawName = (row[0] || '').trim();
-            if (!rawName || /^total/i.test(rawName) || /^suma/i.test(rawName)) continue;
+            const rawName = (row[nameCol] || '').trim();
+            const rawLevel = levelCol >= 0 ? (row[levelCol] || '').trim() : '0';
 
-            const person = getOrCreatePerson(rawName);
+            if (!rawName || /^total/i.test(rawName) || /^suma/i.test(rawName) || /^total/i.test(rawLevel)) continue;
 
-            for (let c = 1; c < row.length; c++) {
+            const person = getOrCreatePerson(rawName, rawLevel);
+
+            for (let c = firstDateCol; c < row.length; c++) {
               let val = parseEuroNumber(row[c]);
               if (val === null) continue;
               if (invertSigns) val = -val;
@@ -1866,18 +1901,25 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
           }
         }
 
+        if (newPeople.length === 0) {
+          showToast('No se encontraron nombres válidos en los datos pegados.', 'error');
+          return;
+        }
+
         state = {
           people: newPeople,
           movements: newMovements,
           isSample: false
         };
+        selectedProfilePersonId = getSortedPeople()[0]?.id || null;
         saveLocalState();
-        postToGoogleSheets({ action: 'replaceAll', people: state.people, movements: state.movements });
+        postToGoogleSheets({ action: 'replaceAll', people: newPeople, movements: newMovements });
         renderAll();
-        showToast(`¡Importación completada! ${newPeople.length} personas y ${importedMovsCount} movimientos cargados.`);
+        document.getElementById('import-raw-textarea').value = '';
+        showToast(`¡Importación completada! ${newPeople.length} personas y ${importedMovsCount} movimientos.`);
+        switchTab('summary');
       }
 
-      // --- Export Functions ---
       function downloadFile(filename, content, mimeType) {
         const blob = new Blob([content], { type: mimeType });
         const url = URL.createObjectURL(blob);
@@ -1891,18 +1933,19 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
       }
 
       function exportCSV() {
-        const header = ['Fecha', 'Persona', 'Gasta (€)', 'Paga (€)', 'Diferencia (€)', 'Nota', 'Anotado por'];
+        const header = ['Nivel', 'Persona', 'Fecha', 'Gasta (€)', 'Paga (€)', 'Diferencia (€)', 'Nota', 'Anotado por'];
         const sortedMovs = [...state.movements].sort((a, b) => b.date.localeCompare(a.date));
         const lines = [header.join(';')];
 
         sortedMovs.forEach(m => {
           const person = state.people.find(p => p.id === m.personId);
+          const lvl = person ? normalizeLevel(person.level) : '0';
           const name = person ? person.name : 'Desconocido';
           const spentStr = (typeof m.spent === 'number' ? m.spent : 0).toFixed(2).replace('.', ',');
           const paidStr = (typeof m.paid === 'number' ? m.paid : 0).toFixed(2).replace('.', ',');
           const amtStr = m.amount.toFixed(2).replace('.', ',');
           const noteClean = (m.note || '').replace(/;/g, ',');
-          lines.push([m.date, name, spentStr, paidStr, amtStr, noteClean, m.recorder || ''].join(';'));
+          lines.push([lvl, name, m.date, spentStr, paidStr, amtStr, noteClean, m.recorder || ''].join(';'));
         });
 
         downloadFile(`meriendas_club_${getTodayISO()}.csv`, '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8;');
@@ -1910,155 +1953,125 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
       }
 
       function exportJSON() {
-        downloadFile(`meriendas_club_backup_${getTodayISO()}.json`, JSON.stringify(state, null, 2), 'application/json');
+        const payload = {
+          exportedAt: new Date().toISOString(),
+          people: state.people,
+          movements: state.movements
+        };
+        downloadFile(`meriendas_club_backup_${getTodayISO()}.json`, JSON.stringify(payload, null, 2), 'application/json');
         showToast('Copia de seguridad JSON descargada.');
       }
 
-      // --- Event Listeners Setup ---
-      function bindEvents() {
-        // Navigation Tabs
+      const newPersonModal = document.getElementById('new-person-modal');
+      const newPersonInput = document.getElementById('new-person-name');
+
+      function openNewPersonModal(prefillName = '') {
+        newPersonInput.value = prefillName;
+        document.getElementById('new-person-level').value = '0';
+        newPersonModal.classList.remove('hidden');
+        newPersonModal.classList.add('flex');
+        setTimeout(() => newPersonInput.focus(), 50);
+      }
+
+      function closePersonModal() {
+        newPersonModal.classList.add('hidden');
+        newPersonModal.classList.remove('flex');
+        newPersonInput.value = '';
+      }
+
+      function initEvents() {
+        const todayISO = getTodayISO();
+        document.getElementById('mov-date').value = todayISO;
+        document.getElementById('today-badge').textContent = `Hoy: ${formatDateES(todayISO)}`;
+
         document.querySelectorAll('.nav-tab').forEach(btn => {
           btn.addEventListener('click', () => switchTab(btn.dataset.tab));
         });
 
-        // Recorder Selector Sync (Header <-> Form, with 'Otro (escribirlo)')
-        const headerRecorderSel = document.getElementById('active-recorder-select');
-        const headerRecorderCus = document.getElementById('active-recorder-custom');
-        const inlineRecorderSel = document.getElementById('mov-recorder-select');
-        const inlineRecorderCus = document.getElementById('mov-recorder-custom');
+        const headerSel = document.getElementById('active-recorder-select');
+        const headerCust = document.getElementById('active-recorder-custom');
+        const movSel = document.getElementById('mov-recorder-select');
+        const movCust = document.getElementById('mov-recorder-custom');
 
-        const savedRecorder = localStorage.getItem(RECORDER_KEY) || '';
-        syncRecorderControls(savedRecorder, false);
-
-        headerRecorderSel.addEventListener('change', () => {
-          if (headerRecorderSel.value === '__OTHER__') {
-            headerRecorderCus.classList.remove('hidden');
-            inlineRecorderSel.value = '__OTHER__';
-            inlineRecorderCus.classList.remove('hidden');
-            inlineRecorderCus.value = headerRecorderCus.value;
-            setTimeout(() => headerRecorderCus.focus(), 50);
+        headerSel.addEventListener('change', () => {
+          if (headerSel.value === '__OTHER__') {
+            headerCust.classList.remove('hidden');
+            headerCust.focus();
+            movSel.value = '__OTHER__';
+            movCust.classList.remove('hidden');
           } else {
-            const val = headerRecorderSel.value;
-            syncRecorderControls(val, false);
-            if (val) rememberRecorder(val);
-            else localStorage.setItem(RECORDER_KEY, '');
+            headerCust.classList.add('hidden');
+            if (headerSel.value) saveRecorderName(headerSel.value);
           }
         });
 
-        headerRecorderCus.addEventListener('input', () => {
-          inlineRecorderSel.value = '__OTHER__';
-          inlineRecorderCus.classList.remove('hidden');
-          inlineRecorderCus.value = headerRecorderCus.value;
+        headerCust.addEventListener('change', () => {
+          if (headerCust.value.trim()) saveRecorderName(headerCust.value.trim());
         });
-        headerRecorderCus.addEventListener('change', () => rememberRecorder(headerRecorderCus.value));
 
-        inlineRecorderSel.addEventListener('change', () => {
-          if (inlineRecorderSel.value === '__OTHER__') {
-            inlineRecorderCus.classList.remove('hidden');
-            headerRecorderSel.value = '__OTHER__';
-            headerRecorderCus.classList.remove('hidden');
-            headerRecorderCus.value = inlineRecorderCus.value;
-            setTimeout(() => inlineRecorderCus.focus(), 50);
+        movSel.addEventListener('change', () => {
+          if (movSel.value === '__OTHER__') {
+            movCust.classList.remove('hidden');
+            movCust.focus();
+            headerSel.value = '__OTHER__';
+            headerCust.classList.remove('hidden');
           } else {
-            const val = inlineRecorderSel.value;
-            syncRecorderControls(val, false);
-            if (val) rememberRecorder(val);
-            else localStorage.setItem(RECORDER_KEY, '');
+            movCust.classList.add('hidden');
+            if (movSel.value) saveRecorderName(movSel.value);
           }
         });
 
-        inlineRecorderCus.addEventListener('input', () => {
-          headerRecorderSel.value = '__OTHER__';
-          headerRecorderCus.classList.remove('hidden');
-          headerRecorderCus.value = inlineRecorderCus.value;
-        });
-        inlineRecorderCus.addEventListener('change', () => rememberRecorder(inlineRecorderCus.value));
-
-        // Today Date Default
-        const dateInput = document.getElementById('mov-date');
-        dateInput.value = getTodayISO();
-        document.getElementById('today-badge').textContent = `Hoy: ${formatDateES(getTodayISO())}`;
-
-        // Sample Data Banner Buttons
-        document.getElementById('banner-import-btn').addEventListener('click', () => {
-          switchTab('summary');
-          document.getElementById('importer-section').scrollIntoView({ behavior: 'smooth' });
+        movCust.addEventListener('change', () => {
+          if (movCust.value.trim()) saveRecorderName(movCust.value.trim());
         });
 
-        document.getElementById('banner-clear-btn').addEventListener('click', async () => {
-          const ok = await showConfirm('Empezar desde cero', 'Se borrarán los datos de ejemplo para que puedas introducir los tuyos.');
-          if (!ok) return;
-          state = { people: [], movements: [], isSample: false };
-          saveLocalState();
-          renderAll();
-          showToast('Datos de ejemplo eliminados. ¡Listo para empezar!');
-        });
-
-        // Person Combobox Interactions
         const searchInput = document.getElementById('mov-person-search');
         const dropdownList = document.getElementById('person-dropdown-list');
         const toggleBtn = document.getElementById('toggle-person-dropdown');
 
         searchInput.addEventListener('focus', () => {
-          renderPersonComboboxList(searchInput.value);
+          renderPersonDropdown(searchInput.value);
           dropdownList.classList.remove('hidden');
         });
 
         searchInput.addEventListener('input', () => {
           document.getElementById('mov-person-id').value = '';
-          updateSelectedPersonPreview();
-          renderPersonComboboxList(searchInput.value);
+          updateSelectedPersonBalancePreview();
+          renderPersonDropdown(searchInput.value);
           dropdownList.classList.remove('hidden');
         });
 
         toggleBtn.addEventListener('click', () => {
-          const isHidden = dropdownList.classList.contains('hidden');
-          if (isHidden) {
-            renderPersonComboboxList('');
+          const isOpen = !dropdownList.classList.contains('hidden');
+          if (isOpen) {
+            dropdownList.classList.add('hidden');
+          } else {
+            renderPersonDropdown('');
             dropdownList.classList.remove('hidden');
             searchInput.focus();
-          } else {
-            dropdownList.classList.add('hidden');
           }
         });
 
         document.addEventListener('click', (e) => {
-          const combobox = document.getElementById('person-combobox');
-          if (!combobox.contains(e.target)) {
+          if (!document.getElementById('person-combobox').contains(e.target)) {
             dropdownList.classList.add('hidden');
           }
         });
 
-        // New Person Modal
-        const personModal = document.getElementById('new-person-modal');
-        const newPersonInput = document.getElementById('new-person-name');
-
-        function openPersonModal() {
-          newPersonInput.value = searchInput.value.trim();
-          personModal.classList.remove('hidden');
-          personModal.classList.add('flex');
-          setTimeout(() => newPersonInput.focus(), 50);
-        }
-
-        function closePersonModal() {
-          personModal.classList.add('hidden');
-          personModal.classList.remove('flex');
-        }
-
-        document.getElementById('open-new-person-btn').addEventListener('click', openPersonModal);
+        document.getElementById('open-new-person-btn').addEventListener('click', () => openNewPersonModal(''));
         document.getElementById('close-person-modal').addEventListener('click', closePersonModal);
         document.getElementById('cancel-person-modal').addEventListener('click', closePersonModal);
 
         document.getElementById('new-person-form').addEventListener('submit', (e) => {
           e.preventDefault();
           const name = newPersonInput.value.trim();
+          const level = document.getElementById('new-person-level').value;
           if (!name) return;
-          const person = addNewPerson(name);
+          const person = addNewPerson(name, level);
           selectPersonInCombobox(person.id);
           closePersonModal();
         });
 
-        // Gasta & Paga Controls
         const spentSelect = document.getElementById('mov-spent-select');
         const customSpentWrapper = document.getElementById('custom-spent-wrapper');
         const customSpentInput = document.getElementById('mov-spent-custom');
@@ -2077,143 +2090,47 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
         customSpentInput.addEventListener('input', updateDifferencePreview);
         paidInput.addEventListener('input', updateDifferencePreview);
 
-        // Focus convenience on Paid input (select 0.00 so typing replaces it cleanly)
-        paidInput.addEventListener('focus', () => {
-          if (paidInput.value === '0.00' || paidInput.value === '0') {
-            paidInput.select();
-          }
-        });
-
-        // Quick Paid Buttons
         document.querySelectorAll('.quick-paid-btn').forEach(btn => {
           btn.addEventListener('click', () => {
-            paidInput.value = btn.dataset.paidVal;
+            paidInput.value = parseFloat(btn.dataset.paidVal).toFixed(2);
             updateDifferencePreview();
           });
         });
 
-        // Movement Form Submit
-        document.getElementById('movement-form').addEventListener('submit', (e) => {
-          e.preventDefault();
-          let personId = document.getElementById('mov-person-id').value;
+        document.getElementById('movement-form').addEventListener('submit', handleMovementSubmit);
 
-          if (!personId && searchInput.value.trim()) {
-            const match = state.people.find(p => p.name.toLowerCase() === searchInput.value.trim().toLowerCase());
-            if (match) {
-              personId = match.id;
-              selectPersonInCombobox(personId);
-            }
-          }
-
-          if (!personId) {
-            showToast('Selecciona una persona del desplegable o créala con "+ Nueva persona".', 'error');
-            searchInput.focus();
-            return;
-          }
-
-          const spent = getCurrentSpentValue();
-          const paid = getCurrentPaidValue();
-          const diff = Math.round((paid - spent) * 100) / 100;
-
-          if (Math.abs(diff) < 0.005) {
-            showToast('Si lo que gasta y lo que paga coinciden (0,00 €), no hace falta anotarlo.', 'info');
-            return;
-          }
-
-          const movDate = dateInput.value || getTodayISO();
-          const note = document.getElementById('mov-note').value.trim();
-          const recorder = getRecorderFromPair(inlineRecorderSel, inlineRecorderCus) ||
-            getRecorderFromPair(headerRecorderSel, headerRecorderCus);
-
-          if (recorder) {
-            rememberRecorder(recorder);
-            syncRecorderControls(recorder, false);
-          }
-
-          const person = state.people.find(p => p.id === personId);
-          const newMovement = {
-            id: generateId('m'),
-            personId,
-            date: movDate,
-            spent,
-            paid,
-            amount: diff,
-            note,
-            recorder,
-            createdAt: Date.now()
-          };
-
-          state.movements.push(newMovement);
-          state.isSample = false;
-          saveLocalState();
-          postToGoogleSheets({
-            action: 'addMovement',
-            movement: newMovement,
-            personName: person ? person.name : ''
-          });
-
-          const updatedBalance = getPersonBalance(personId);
-          lastSavedPersonId = personId;
-          selectedProfilePersonId = personId;
-
-          // Update Post-Save Confirmation Card
-          const postCard = document.getElementById('post-save-card');
-          document.getElementById('post-save-person-name').textContent = person ? person.name : 'Persona';
-          document.getElementById('post-save-mov-detail').textContent =
-            `Gasta ${formatPlainEuro(spent)} · Paga ${formatPlainEuro(paid)} (${formatEuro(diff)}) · ${formatDateES(movDate)}`;
-
-          const postBalEl = document.getElementById('post-save-updated-balance');
-          postBalEl.textContent = formatEuro(updatedBalance);
-          if (updatedBalance < -0.005) {
-            postBalEl.className = 'text-2xl sm:text-3xl font-black tracking-tight text-red-400';
-          } else if (updatedBalance > 0.005) {
-            postBalEl.className = 'text-2xl sm:text-3xl font-black tracking-tight text-emerald-400';
-          } else {
-            postBalEl.className = 'text-2xl sm:text-3xl font-black tracking-tight text-white';
-          }
-
-          postCard.classList.remove('hidden');
-
-          // Reset form inputs for next person
-          spentSelect.value = '1.00';
-          customSpentWrapper.classList.add('hidden');
-          customSpentInput.value = '';
-          paidInput.value = '0.00';
-          document.getElementById('mov-note').value = '';
-
-          renderAll();
-          showToast(`Apunte guardado para ${person ? person.name : ''}`);
-        });
-
-        // Post-save "Histórico" button -> opens Individual Profile for that person
         document.getElementById('post-save-history-btn').addEventListener('click', () => {
           if (lastSavedPersonId) {
             selectedProfilePersonId = lastSavedPersonId;
+            switchTab('profile');
           }
-          switchTab('profile');
         });
 
-        // Profile Tab Controls
         document.getElementById('profile-person-select').addEventListener('change', (e) => {
           selectedProfilePersonId = e.target.value;
           renderProfileTab();
         });
 
+        document.getElementById('profile-level-select').addEventListener('change', (e) => {
+          if (selectedProfilePersonId) {
+            updatePersonLevel(selectedProfilePersonId, e.target.value);
+          }
+        });
+
         document.getElementById('profile-quick-add-btn').addEventListener('click', () => {
           if (selectedProfilePersonId) {
             selectPersonInCombobox(selectedProfilePersonId);
+            switchTab('register');
+            document.getElementById('mov-spent-select').focus();
           }
-          switchTab('register');
-          document.getElementById('mov-paid').focus();
         });
 
-        document.getElementById('profile-delete-person-btn').addEventListener('click', () => {
+        document.getElementById('profile-delete-person-btn').addEventListener('click', async () => {
           if (selectedProfilePersonId) {
-            deletePerson(selectedProfilePersonId);
+            await deletePerson(selectedProfilePersonId);
           }
         });
 
-        // Summary Filters
         document.querySelectorAll('.balance-filter-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             currentBalanceFilter = btn.dataset.filter;
@@ -2225,62 +2142,74 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
           });
         });
 
+        document.querySelectorAll('.level-filter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentLevelFilter = btn.dataset.levelFilter;
+            document.querySelectorAll('.level-filter-btn').forEach(b => {
+              if (b.dataset.levelFilter === currentLevelFilter) {
+                b.className = 'level-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition';
+              } else {
+                b.className = 'level-filter-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition';
+              }
+            });
+            renderSummaryTab();
+          });
+        });
+
         document.getElementById('summary-search-input').addEventListener('input', renderSummaryTab);
 
-        // Google Sheets Connection Controls
-        const cloudInput = document.getElementById('cloud-endpoint-input');
-        cloudInput.value = cloudSyncUrl;
-
         document.getElementById('save-cloud-url-btn').addEventListener('click', async () => {
-          cloudSyncUrl = cloudInput.value.trim();
-          localStorage.setItem(CLOUD_URL_KEY, cloudSyncUrl);
-          if (cloudSyncUrl) {
-            const ok = await fetchFromGoogleSheets(false);
-            if (ok && state.people.length === 0) {
-              // If sheet is brand new and empty, offer or push local data
-              const localRaw = localStorage.getItem(STORAGE_KEY);
-              if (localRaw) {
-                const parsed = JSON.parse(localRaw);
-                if (parsed && parsed.people && parsed.people.length > 0 && !parsed.isSample) {
-                  state = parsed;
-                  await postToGoogleSheets({ action: 'replaceAll', people: state.people, movements: state.movements });
-                }
-              }
-            }
-            renderAll();
+          const url = document.getElementById('cloud-endpoint-input').value.trim();
+          cloudSyncUrl = url;
+          localStorage.setItem(CLOUD_URL_KEY, url);
+          updateCloudStatus();
+          if (url) {
+            await fetchFromGoogleSheets();
           } else {
-            updateCloudStatus('local');
-            showToast('Desconectado de Google Sheets. Modo local activado.', 'info');
+            showToast('URL eliminada. Modo local activado.', 'info');
           }
         });
 
         document.getElementById('sync-now-btn').addEventListener('click', async () => {
           if (!cloudSyncUrl) {
-            showToast('Pega primero la URL de tu aplicación web de Google Apps Script.', 'error');
-            cloudInput.focus();
+            showToast('Introduce primero la URL de Google Apps Script.', 'error');
             return;
           }
-          await fetchFromGoogleSheets(false);
-          renderAll();
+          await fetchFromGoogleSheets();
         });
 
-        // Copy Apps Script Code Button
         document.getElementById('copy-gas-code-btn').addEventListener('click', () => {
           const codeText = document.getElementById('gas-code-block').textContent;
           const tempArea = document.createElement('textarea');
           tempArea.value = codeText;
           document.body.appendChild(tempArea);
           tempArea.select();
-          try {
-            document.execCommand('copy');
-            showToast('Código de Google Apps Script copiado al portapapeles.');
-          } catch (e) {
-            showToast('No se pudo copiar automáticamente; selecciona el texto manualmente.', 'error');
-          }
+          document.execCommand('copy');
           document.body.removeChild(tempArea);
+          showToast('Código de Google Apps Script copiado al portapapeles.');
         });
 
-        // CSV File Upload & Importer
+        document.getElementById('banner-import-btn').addEventListener('click', () => {
+          switchTab('summary');
+          setTimeout(() => {
+            document.getElementById('importer-section').scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('import-raw-textarea').focus();
+          }, 100);
+        });
+
+        document.getElementById('banner-clear-btn').addEventListener('click', async () => {
+          const ok = await showConfirmModal(
+            'Empezar con la lista vacía',
+            'Se borrarán los datos de ejemplo para que puedas empezar a añadir personas reales.'
+          );
+          if (!ok) return;
+          state = { people: [], movements: [], isSample: false };
+          selectedProfilePersonId = null;
+          saveLocalState();
+          renderAll();
+          showToast('Datos de ejemplo eliminados. ¡Listo para empezar!');
+        });
+
         document.getElementById('csv-file-input').addEventListener('change', (e) => {
           const file = e.target.files[0];
           if (!file) return;
@@ -2292,33 +2221,33 @@ function deleteRowsByCol(sheet, colIndex1Based, val) {
           reader.readAsText(file);
         });
 
-        document.getElementById('run-import-btn').addEventListener('click', () => {
-          const raw = document.getElementById('import-raw-textarea').value;
-          const invert = document.getElementById('invert-signs-checkbox').checked;
-          const mode = document.getElementById('import-mode-select').value;
-          importFromRawText(raw, invert, mode);
-        });
+        document.getElementById('run-import-btn').addEventListener('click', processImport);
 
-        // Exports & Reset
         document.getElementById('export-csv-btn').addEventListener('click', exportCSV);
         document.getElementById('export-json-btn').addEventListener('click', exportJSON);
 
         document.getElementById('reset-all-btn').addEventListener('click', async () => {
-          const ok = await showConfirm('Borrar todos los datos', 'Se eliminarán todas las personas y todos los movimientos guardados. ¿Continuar?');
+          const ok = await showConfirmModal(
+            'Borrar todos los datos',
+            'Se eliminarán todas las personas y todos los movimientos guardados localmente. ¿Continuar?'
+          );
           if (!ok) return;
           state = { people: [], movements: [], isSample: false };
+          selectedProfilePersonId = null;
           saveLocalState();
           postToGoogleSheets({ action: 'replaceAll', people: [], movements: [] });
           renderAll();
-          showToast('Todos los datos han sido borrados.');
+          showToast('Todos los datos han sido borrados.', 'info');
         });
       }
 
-      // --- Initialize App ---
-      window.addEventListener('DOMContentLoaded', async () => {
-        bindEvents();
-        await loadState();
+      document.addEventListener('DOMContentLoaded', async () => {
+        loadInitialState();
+        initEvents();
         renderAll();
+        if (cloudSyncUrl) {
+          await fetchFromGoogleSheets();
+        }
       });
     })();
   </script>
