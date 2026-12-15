@@ -2452,7 +2452,6 @@ function deleteRowById(sheet, id) {
 
           const hashMatches = (enteredHash && enteredHash === CONFIG_PASS_SHA256) ||
                               (trimmedHash && trimmedHash === CONFIG_PASS_SHA256);
-          const fallbackMatches = (rawPass === 'lupargraf' || trimmedPass === 'lupargraf');
 
           if (hashMatches || fallbackMatches) {
             isConfigUnlocked = true;
