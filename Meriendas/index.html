@@ -983,13 +983,21 @@ function deleteRowById(sheet, id) {
       let clubAccessToken = localStorage.getItem(CLUB_TOKEN_KEY) || '';
       let isConfigUnlocked = false;
 
-      // Calcula el hash SHA-256 en hexadecimal de un texto usando Web Crypto API
+      // Calcula el hash SHA-256 en hexadecimal de un texto (con respaldo si crypto.subtle no está disponible)
       async function sha256Hex(text) {
-        const encoder = new TextEncoder();
-        const data = encoder.encode(text);
-        const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-        const hashArray = Array.from(new Uint8Array(hashBuffer));
-        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        const clean = String(text ?? '');
+        try {
+          if (window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined') {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(clean);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('').toLowerCase();
+          }
+        } catch (err) {
+          console.warn('Web Crypto no disponible en este contexto:', err);
+        }
+        return '';
       }
 
       // Muestra u oculta la pantalla de acceso inicial del club
@@ -2437,14 +2445,16 @@ function deleteRowById(sheet, id) {
         document.getElementById('config-unlock-form').addEventListener('submit', async (e) => {
           e.preventDefault();
           const passInput = document.getElementById('config-password-input');
-          const rawPass = passInput.value;
+          const rawPass = String(passInput.value ?? '');
+          const trimmedPass = rawPass.trim();
           const enteredHash = await sha256Hex(rawPass);
-          if (enteredHash === CONFIG_PASS_SHA256) {
-            isConfigUnlocked = true;
-            passInput.value = '';
-            updateConfigLockUI();
-            showToast('Configuración desbloqueada.');
-          } else if (!enteredHash && rawPass === 'lupargraf') {
+          const trimmedHash = trimmedPass !== rawPass ? await sha256Hex(trimmedPass) : enteredHash;
+
+          const hashMatches = (enteredHash && enteredHash === CONFIG_PASS_SHA256) ||
+                              (trimmedHash && trimmedHash === CONFIG_PASS_SHA256);
+          const fallbackMatches = (!enteredHash && (rawPass === 'lupargraf' || trimmedPass === 'lupargraf'));
+
+          if (hashMatches || fallbackMatches) {
             isConfigUnlocked = true;
             passInput.value = '';
             updateConfigLockUI();
