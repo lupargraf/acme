@@ -1,4 +1,4 @@
-<!--Versión 11-->
+<!--Versión 12-->
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -204,7 +204,7 @@
       </div>
 
       <!-- Responsible Person Selector in Header -->
-      <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 w-full sm:w-auto">
+      <div id="header-recorder-box" class="flex flex-wrap sm:flex-nowrap items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 w-full sm:w-auto transition">
         <label for="active-recorder-select" class="text-xs font-bold text-slate-500 shrink-0">Anotado por:</label>
         <select id="active-recorder-select"
           class="bg-transparent text-xs sm:text-sm font-bold text-slate-900 outline-none w-full sm:w-44 cursor-pointer">
@@ -410,7 +410,7 @@
                 class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 outline-none text-sm text-slate-900" />
             </div>
             <div class="sm:col-span-5">
-              <label for="mov-recorder-select" class="block text-sm font-bold text-slate-700 mb-1.5">Anotado por</label>
+              <label for="mov-recorder-select" class="block text-sm font-bold text-slate-700 mb-1.5">Anotado por <span class="text-red-500">*</span></label>
               <div class="space-y-2">
                 <select id="mov-recorder-select"
                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-slate-900 focus:ring-2 focus:ring-slate-900/10 outline-none text-sm font-semibold text-slate-900 cursor-pointer">
@@ -633,12 +633,12 @@
           <div>
             <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-md mb-1">Acceso restringido</span>
             <h3 class="text-lg font-extrabold text-slate-900">Configuración, importación y copias de seguridad</h3>
-            <p class="text-sm text-slate-500">Introduce la contraseña para mostrar o modificar los ajustes avanzados.</p>
+            <p class="text-sm text-slate-500">Introduce la contraseña de administrador para mostrar los ajustes avanzados.</p>
           </div>
           <form id="config-unlock-form" class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
             <input type="password" id="config-password-input" placeholder="Contraseña..." autocomplete="current-password"
               class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-900 outline-none focus:border-slate-900" />
-            <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition shrink-0 cursor-pointer">
+            <button type="submit" id="config-unlock-submit-btn" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition shrink-0 cursor-pointer">
               Desbloquear
             </button>
           </form>
@@ -694,12 +694,20 @@
                   Copiar código
                 </button>
                 <pre id="gas-code-block" class="p-3.5 pt-10 sm:pt-3.5 rounded-xl bg-slate-900 text-slate-100 text-[11px] font-mono overflow-x-auto leading-relaxed">const CLUB_TOKEN = 'PON_AQUI_LA_CLAVE_DEL_CLUB';
+const ADMIN_TOKEN = 'PON_AQUI_TU_CLAVE_DE_ADMIN';
 
 function doGet(e) {
   if (e &amp;&amp; e.parameter &amp;&amp; e.parameter.action === 'verify') {
     const valid = String(e.parameter.token || '') === CLUB_TOKEN;
     return ContentService
       .createTextOutput(JSON.stringify({ ok: valid, error: valid ? '' : 'Clave incorrecta' }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+
+  if (e &amp;&amp; e.parameter &amp;&amp; e.parameter.action === 'verifyAdmin') {
+    const valid = String(e.parameter.adminToken || '') === ADMIN_TOKEN;
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: valid, error: valid ? '' : 'Contraseña incorrecta' }))
       .setMimeType(ContentService.MimeType.JSON);
   }
 
@@ -955,8 +963,6 @@ function deleteRowById(sheet, id) {
       const CLOUD_URL_KEY = 'club_meriendas_gsheets_url';
       const CLUB_TOKEN_KEY = 'club_meriendas_access_token';
       const DEFAULT_CLOUD_URL = 'https://script.google.com/macros/s/AKfycbzNq7n5PonMTC8S08dlGlObm2IFv0ItSnnGFtxo4hgy1LTsFRXOSIH1XVl7bkCOqSJ6eA/exec';
-      // Huella SHA-256 de la contraseña maestra de configuración (sin contraseña escrita en claro)
-      const CONFIG_PASS_SHA256 = '872830a0090935cf467a8a3d8033827a738b6511b9302aa3a561e69148b8d7a6';
 
       const PRESET_RECORDERS = [
         'José Paterna',
@@ -969,73 +975,6 @@ function deleteRowById(sheet, id) {
         'Pablo Galera',
         'Gonzalo Ramírez'
       ];
-
-      // Implementación SHA-256 pura en JavaScript (100% compatible con Safari, Chrome, móvil y contextos sin HTTPS)
-      function sha256Hex(ascii) {
-        function rightRotate(value, amount) {
-          return (value >>> amount) | (value << (32 - amount));
-        }
-        const utf8 = unescape(encodeURIComponent(String(ascii ?? '')));
-        const mathPow = Math.pow;
-        const maxWord = mathPow(2, 32);
-        let result = '';
-        const words = [];
-        const asciiBitLength = utf8.length * 8;
-        const hash = [];
-        const k = [];
-        let primeCounter = 0;
-        const isComposite = {};
-
-        for (let candidate = 2; primeCounter < 64; candidate++) {
-          if (!isComposite[candidate]) {
-            for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
-            hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
-            k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
-          }
-        }
-
-        let padded = utf8 + '\x80';
-        while ((padded.length % 64) - 56) padded += '\x00';
-        for (let i = 0; i < padded.length; i++) {
-          const j = padded.charCodeAt(i);
-          words[i >> 2] |= j << (((3 - i) % 4) * 8);
-        }
-        words[words.length] = (asciiBitLength / maxWord) | 0;
-        words[words.length] = asciiBitLength;
-
-        for (let j = 0; j < words.length;) {
-          const w = words.slice(j, (j += 16));
-          const oldHash = hash.slice(0);
-          for (let i = 0; i < 64; i++) {
-            const w15 = w[i - 15], w2 = w[i - 2];
-            const a = hash[0], e = hash[4];
-            const temp1 = hash[7] +
-              (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
-              ((e & hash[5]) ^ (~e & hash[6])) +
-              k[i] +
-              (w[i] = i < 16 ? w[i] : (
-                w[i - 16] +
-                (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
-                w[i - 7] +
-                (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
-              ) | 0);
-            const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
-              ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
-            hash.unshift((temp1 + temp2) | 0);
-            hash[4] = (hash[4] + temp1) | 0;
-            hash.pop();
-          }
-          for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
-        }
-
-        for (let i = 0; i < 8; i++) {
-          for (let j = 3; j + 1; j--) {
-            const b = (hash[i] >> (j * 8)) & 255;
-            result += (b < 16 ? '0' : '') + b.toString(16);
-          }
-        }
-        return result.toLowerCase();
-      }
 
       // Estado de la aplicación
       let state = {
@@ -1178,6 +1117,19 @@ function deleteRowById(sheet, id) {
           return Boolean(data && data.ok === true);
         } catch (err) {
           console.error('Error verificando clave del club:', err);
+          return false;
+        }
+      }
+
+      // Verificación de la clave maestra de administrador contra Google Apps Script
+      async function verifyAdminTokenWithServer(candidateAdminToken) {
+        if (!cloudUrl || !candidateAdminToken) return false;
+        try {
+          const res = await fetch(`${cloudUrl}?action=verifyAdmin&adminToken=${encodeURIComponent(candidateAdminToken)}&t=${Date.now()}`);
+          const data = await res.json();
+          return Boolean(data && data.ok === true);
+        } catch (err) {
+          console.error('Error verificando contraseña de configuración:', err);
           return false;
         }
       }
@@ -1339,7 +1291,7 @@ function deleteRowById(sheet, id) {
         }
       }
 
-      // Gestión de responsables ("Anotado por")
+      // Gestión de responsables ("Anotado por") — OBLIGATORIO para cualquier acción
       function getSavedRecorders() {
         try {
           const raw = localStorage.getItem(RECORDERS_LIST_KEY);
@@ -1403,10 +1355,44 @@ function deleteRowById(sheet, id) {
       function getCurrentRecorderValue() {
         const formSel = document.getElementById('mov-recorder-select');
         const formCustom = document.getElementById('mov-recorder-custom');
-        if (formSel.value === '__OTHER__') {
+        if (formSel && formSel.value === '__OTHER__') {
           return formCustom.value.trim();
         }
-        return formSel.value.trim();
+        if (formSel && formSel.value.trim()) {
+          return formSel.value.trim();
+        }
+        const headerSel = document.getElementById('active-recorder-select');
+        const headerCustom = document.getElementById('active-recorder-custom');
+        if (headerSel && headerSel.value === '__OTHER__') {
+          return headerCustom.value.trim();
+        }
+        return headerSel ? headerSel.value.trim() : '';
+      }
+
+      function requireActiveMonitor() {
+        const recorder = getCurrentRecorderValue();
+        if (!recorder) {
+          showToast('Selecciona primero qué monitor eres en "Anotado por" para hacer cambios.', 'error');
+          const headerBox = document.getElementById('header-recorder-box');
+          if (headerBox) {
+            headerBox.classList.add('ring-2', 'ring-red-500', 'border-red-400', 'bg-red-50');
+            setTimeout(() => {
+              headerBox.classList.remove('ring-2', 'ring-red-500', 'border-red-400', 'bg-red-50');
+            }, 2500);
+          }
+          const headerSel = document.getElementById('active-recorder-select');
+          if (headerSel) {
+            if (headerSel.value === '__OTHER__') {
+              document.getElementById('active-recorder-custom').focus();
+            } else {
+              headerSel.focus();
+            }
+          }
+          return null;
+        }
+        addRecorderToHistory(recorder);
+        setRecorderControls(recorder);
+        return recorder;
       }
 
       // Cálculos de saldos y movimientos
@@ -1751,6 +1737,7 @@ function deleteRowById(sheet, id) {
 
         tbody.querySelectorAll('.del-mov-btn').forEach(btn => {
           btn.onclick = () => {
+            if (!requireActiveMonitor()) return;
             const movId = btn.dataset.delMov;
             showConfirm('Eliminar apunte', '¿Seguro que quieres borrar este movimiento? El saldo se recalculará automáticamente.', async () => {
               state.movements = state.movements.filter(x => x.id !== movId);
@@ -2094,6 +2081,7 @@ function deleteRowById(sheet, id) {
 
       // Modales de Nueva Persona y Editar Persona
       function openNewPersonModal(prefillName = '') {
+        if (!requireActiveMonitor()) return;
         const modal = document.getElementById('new-person-modal');
         const input = document.getElementById('new-person-name');
         const levelSel = document.getElementById('new-person-level');
@@ -2111,6 +2099,7 @@ function deleteRowById(sheet, id) {
       }
 
       function openEditPersonModal() {
+        if (!requireActiveMonitor()) return;
         if (!selectedProfilePersonId) return;
         const person = state.people.find(p => p.id === selectedProfilePersonId);
         if (!person) return;
@@ -2276,6 +2265,9 @@ function deleteRowById(sheet, id) {
         document.getElementById('movement-form').addEventListener('submit', async (e) => {
           e.preventDefault();
 
+          const recorder = requireActiveMonitor();
+          if (!recorder) return;
+
           let personId = document.getElementById('mov-person-id').value;
           const typedName = document.getElementById('mov-person-search').value.trim();
 
@@ -2295,16 +2287,6 @@ function deleteRowById(sheet, id) {
           const paid = getPaidAmount();
           const diff = round2(paid - spent);
           const note = document.getElementById('mov-note').value.trim();
-          const recorder = getCurrentRecorderValue();
-
-          if (!recorder) {
-            showToast('Indica quién anota el movimiento en el campo "Anotado por".', 'error');
-            document.getElementById('mov-recorder-select').focus();
-            return;
-          }
-
-          addRecorderToHistory(recorder);
-          setRecorderControls(recorder);
 
           const personObj = state.people.find(p => p.id === personId);
           const personLevel = personObj ? normalizeLevel(personObj.level) : '0';
@@ -2383,6 +2365,9 @@ function deleteRowById(sheet, id) {
 
         document.getElementById('new-person-form').addEventListener('submit', async (e) => {
           e.preventDefault();
+          const recorder = requireActiveMonitor();
+          if (!recorder) return;
+
           const nameInput = document.getElementById('new-person-name');
           const levelInput = document.getElementById('new-person-level');
           const rawName = nameInput.value.trim();
@@ -2418,6 +2403,9 @@ function deleteRowById(sheet, id) {
 
         document.getElementById('edit-person-form').addEventListener('submit', async (e) => {
           e.preventDefault();
+          const recorder = requireActiveMonitor();
+          if (!recorder) return;
+
           if (!selectedProfilePersonId) return;
           const person = state.people.find(p => p.id === selectedProfilePersonId);
           if (!person) return;
@@ -2481,6 +2469,7 @@ function deleteRowById(sheet, id) {
         });
 
         document.getElementById('profile-delete-person-btn').addEventListener('click', () => {
+          if (!requireActiveMonitor()) return;
           if (!selectedProfilePersonId) return;
           const person = state.people.find(p => p.id === selectedProfilePersonId);
           if (!person) return;
@@ -2527,24 +2516,30 @@ function deleteRowById(sheet, id) {
 
         document.getElementById('summary-search-input').addEventListener('input', renderSummaryTab);
 
-        // Desbloqueo de configuración mediante SHA-256 puro
-        document.getElementById('config-unlock-form').addEventListener('submit', (e) => {
+        // Desbloqueo de configuración verificado directamente contra Google Apps Script
+        document.getElementById('config-unlock-form').addEventListener('submit', async (e) => {
           e.preventDefault();
           const passInput = document.getElementById('config-password-input');
-          const rawPass = String(passInput.value ?? '');
-          const trimmedPass = rawPass.trim();
+          const unlockBtn = document.getElementById('config-unlock-submit-btn');
+          const val = passInput.value.trim();
+          if (!val) return;
 
-          const hashRaw = sha256Hex(rawPass);
-          const hashTrim = sha256Hex(trimmedPass);
+          unlockBtn.disabled = true;
+          unlockBtn.textContent = 'Comprobando...';
 
-          if (hashRaw === CONFIG_PASS_SHA256 || hashTrim === CONFIG_PASS_SHA256) {
+          const isValid = await verifyAdminTokenWithServer(val);
+
+          unlockBtn.disabled = false;
+          unlockBtn.textContent = 'Desbloquear';
+
+          if (isValid) {
             isConfigUnlocked = true;
             passInput.value = '';
             updateConfigLockUI();
             showToast('Configuración desbloqueada.');
           } else {
             passInput.value = '';
-            showToast('Contraseña incorrecta.', 'error');
+            showToast('Contraseña de configuración incorrecta.', 'error');
           }
         });
 
