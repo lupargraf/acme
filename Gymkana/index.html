@@ -1,0 +1,1228 @@
+<!-- Versión 1 -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gymkana Navideña 2026 · CME</title>
+
+  <!-- Tipografía Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Estilos base y animaciones limpias */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'sans-serif';
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.35s ease;
+    }
+
+    /* Fondo festivo de la Clasificación General para proyector */
+    .projector-bg {
+      background:
+        radial-gradient(circle at 15% 15%, rgba(220, 38, 38, 0.34), transparent 42%),
+        radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.28), transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(245, 158, 11, 0.22), transparent 50%),
+        linear-gradient(155deg, #071b16 0%, #0d2820 48%, #1a0d12 100%);
+    }
+
+    /* Copos de nieve animados */
+    @keyframes snowFall {
+      0% {
+        transform: translate3d(0, -10vh, 0) rotate(0deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.85;
+      }
+      88% {
+        opacity: 0.85;
+      }
+      100% {
+        transform: translate3d(var(--drift, 28px), 105vh, 0) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    .snowflake {
+      position: fixed;
+      top: -10vh;
+      color: rgba(255, 255, 255, 0.85);
+      pointer-events: none;
+      z-index: 5;
+      user-select: none;
+      animation: snowFall var(--duration, 10s) linear var(--delay, 0s) infinite;
+    }
+
+    /* Transiciones suaves para barras y ordenación */
+    .leaderboard-row {
+      transition:
+        transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.3s ease,
+        border-color 0.3s ease;
+    }
+
+    .leaderboard-bar-fill {
+      transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-pop-in {
+      animation: popIn 0.28s ease forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900">
+
+  <!-- ===================================================================== -->
+  <!-- VISTA 1: FICHA DE MONITORES (REGISTRO DE PUNTUACIONES)                -->
+  <!-- ===================================================================== -->
+  <div id="monitorView" class="min-h-screen flex flex-col justify-between py-5 px-4 sm:px-6 lg:px-8">
+    <div class="w-full max-w-2xl mx-auto space-y-5">
+
+      <!-- Cabecera superior del Club CME y estado de conexión -->
+      <header class="bg-white/95 backdrop-blur rounded-3xl shadow-sm border border-slate-200/90 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3.5">
+          <!-- Escudo / Insignia CME -->
+          <div class="w-12 h-12 rounded-2xl bg-slate-900 text-white flex flex-col items-center justify-center shadow-sm shrink-0 border-2 border-red-500">
+            <span class="text-[10px] font-extrabold tracking-widest text-amber-300 leading-none">CLUB</span>
+            <span class="text-base font-black tracking-tight leading-tight">
+              CM<span class="text-red-500">E</span>
+            </span>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-black tracking-tight text-slate-900">
+                GYMKANA NAVIDEÑA 2026
+              </h1>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-700">
+                🎄 Monitores
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Viernes 18 de diciembre · 18:00 a 20:00 · Puntuación de 0 a 10
+            </p>
+          </div>
+        </div>
+
+        <!-- Indicador de conexión + botón de ajustes -->
+        <div class="flex items-center gap-2 ml-auto">
+          <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-xs">
+            <span id="connectionDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <span id="connectionStatusText" class="font-semibold text-emerald-700">Conectado</span>
+          </div>
+
+          <button
+            id="openConfigBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+          >
+            <span>⚙️</span>
+            <span id="configBtnLabel">Configuración</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Ficha principal con color dinámico según la prueba seleccionada -->
+      <main
+        id="trialCard"
+        class="rounded-3xl bg-white shadow-xl border-[3px] overflow-hidden transition-all duration-300"
+      >
+        <!-- Franja superior coloreada de la prueba activa -->
+        <div id="trialBanner" class="px-5 sm:px-7 py-4 text-white flex items-center justify-between gap-3 transition-colors duration-300">
+          <div class="flex items-center gap-3">
+            <div id="trialIconBox" class="w-11 h-11 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shadow-inner shrink-0">
+              🎤
+            </div>
+            <div>
+              <p class="text-[11px] font-extrabold uppercase tracking-widest text-white/85">
+                Prueba activa · Cambia de color al cambiar de prueba
+              </p>
+              <h2 id="trialBannerTitle" class="text-xl sm:text-2xl font-black tracking-tight leading-tight">
+                Villancicos
+              </h2>
+            </div>
+          </div>
+          <span id="trialPlaceBadge" class="hidden sm:inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-black/20 text-white backdrop-blur-xs">
+            Radio
+          </span>
+        </div>
+
+        <!-- Cuerpo del formulario -->
+        <form id="scoreForm" novalidate class="p-5 sm:p-7 space-y-6">
+
+          <!-- 1. Selector de PRUEBA -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label for="trialSelect" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                1. Elige la prueba
+              </label>
+              <span id="activeTrialColorTag" class="text-xs font-bold px-2.5 py-0.5 rounded-full">
+                Villancicos
+              </span>
+            </div>
+
+            <select
+              id="trialSelect"
+              class="w-full rounded-2xl border-2 px-4 py-3.5 text-base font-bold text-slate-900 bg-white shadow-2xs focus:outline-none transition cursor-pointer"
+            ></select>
+
+            <!-- Accesos rápidos visuales por color para cambiar de prueba en 1 toque -->
+            <div id="trialPills" class="flex flex-wrap gap-1.5 pt-1"></div>
+          </div>
+
+          <!-- 2. Selector de EQUIPO -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="teamSelect" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                2. Elige el equipo
+              </label>
+              <span id="attemptCounterBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                Listo para registrar
+              </span>
+            </div>
+
+            <select
+              id="teamSelect"
+              class="w-full rounded-2xl border-2 border-slate-200 focus:border-slate-800 px-4 py-3.5 text-base font-bold text-slate-900 bg-slate-50/70 focus:bg-white focus:outline-none transition cursor-pointer"
+            ></select>
+          </div>
+
+          <!-- 3. Campo de PUNTOS (0 a 10, admite decimales con punto o coma) -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="pointsInput" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
+                3. Puntos obtenidos (0 a 10)
+              </label>
+              <span class="text-[11px] font-medium text-slate-400">
+                Admite decimales (ej. 8.5 o 8,5)
+              </span>
+            </div>
+
+            <div class="relative">
+              <input
+                id="pointsInput"
+                type="text"
+                inputmode="decimal"
+                placeholder="Ej. 8.5 o 10"
+                autocomplete="off"
+                class="w-full rounded-2xl border-2 border-slate-200 focus:border-slate-900 px-4 py-4 pr-16 text-2xl font-black text-slate-900 bg-slate-50/70 focus:bg-white focus:outline-none transition"
+              />
+              <span class="absolute right-4 top-1/2 -translate-y-1/2 text-sm font-extrabold text-slate-400 select-none">
+                PTS
+              </span>
+            </div>
+
+            <!-- Botones rápidos de puntuación entera / media para agilizar -->
+            <div class="grid grid-cols-6 gap-1.5 pt-1">
+              <button type="button" data-quick-score="0" class="quick-score-btn py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-extrabold text-slate-700 transition cursor-pointer">0</button>
+              <button type="button" data-quick-score="5" class="quick-score-btn py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-extrabold text-slate-700 transition cursor-pointer">5</button>
+              <button type="button" data-quick-score="7.5" class="quick-score-btn py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-extrabold text-slate-700 transition cursor-pointer">7.5</button>
+              <button type="button" data-quick-score="8" class="quick-score-btn py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-extrabold text-slate-700 transition cursor-pointer">8</button>
+              <button type="button" data-quick-score="9" class="quick-score-btn py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-extrabold text-slate-700 transition cursor-pointer">9</button>
+              <button type="button" data-quick-score="10" class="quick-score-btn py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-xs font-extrabold text-slate-700 transition cursor-pointer">10</button>
+            </div>
+          </div>
+
+          <!-- Mensaje de feedback ("Puntuación guardada" o aviso de error/validación) -->
+          <div id="feedbackBox" class="hidden rounded-2xl p-4 border text-sm animate-pop-in" role="status" aria-live="polite">
+            <div class="flex items-start gap-3">
+              <span id="feedbackIcon" class="text-xl leading-none mt-0.5">✅</span>
+              <div class="flex-1 min-w-0">
+                <p id="feedbackTitle" class="font-extrabold">Puntuación guardada</p>
+                <p id="feedbackDetail" class="text-xs mt-0.5 opacity-90 break-words"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Botón principal GUARDAR PUNTUACIÓN -->
+          <button
+            id="saveBtn"
+            type="submit"
+            class="w-full py-4 px-6 rounded-2xl text-white font-black text-base sm:text-lg tracking-wide shadow-lg hover:brightness-105 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2.5 transition-all duration-200 cursor-pointer"
+          >
+            <svg id="saveSpinner" class="hidden w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+            <span id="saveBtnText">GUARDAR PUNTUACIÓN</span>
+          </button>
+        </form>
+      </main>
+
+      <!-- Botón CLASIFICACIÓN GENERAL abajo del todo -->
+      <div class="pt-1 pb-2">
+        <button
+          id="openLeaderboardBtn"
+          type="button"
+          class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-red-700 via-red-600 to-emerald-700 hover:brightness-110 active:scale-[0.99] text-white font-black text-base sm:text-lg tracking-wider shadow-xl border-2 border-amber-300/70 flex items-center justify-center gap-3 transition-all cursor-pointer"
+        >
+          <span class="text-2xl">🏆</span>
+          <span>CLASIFICACIÓN GENERAL</span>
+          <span class="text-2xl">🎄</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- VISTA 2: PANTALLA DE CLASIFICACIÓN GENERAL (PROYECTOR NAVIDEÑO)       -->
+  <!-- ===================================================================== -->
+  <section
+    id="leaderboardView"
+    class="hidden fixed inset-0 z-40 projector-bg text-white overflow-y-auto"
+    aria-label="Clasificación General Gymkana Navideña 2026"
+  >
+    <!-- Contenedor de copos de nieve -->
+    <div id="snowContainer" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <div class="relative z-10 max-w-6xl mx-auto min-h-screen flex flex-col justify-between px-4 sm:px-8 py-6 sm:py-8">
+
+      <!-- Cabecera festiva para el proyector -->
+      <div>
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <button
+            id="backToMonitorBtn"
+            type="button"
+            class="px-4 py-2.5 rounded-2xl bg-white/12 hover:bg-white/20 border border-white/20 text-white text-xs sm:text-sm font-bold flex items-center gap-2 backdrop-blur-md transition cursor-pointer"
+          >
+            <span>←</span>
+            <span>Volver a ficha</span>
+          </button>
+
+          <div class="flex items-center gap-2.5">
+            <div class="px-3.5 py-2 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+              <span id="liveSyncBadge">Tiempo real · Actualización cada 6s</span>
+            </div>
+
+            <button
+              id="refreshLeaderboardBtn"
+              type="button"
+              class="px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 text-xs sm:text-sm font-black flex items-center gap-2 shadow-lg transition cursor-pointer"
+            >
+              <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Actualizar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Título principal -->
+        <div class="text-center mb-7 sm:mb-9">
+          <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-red-600/40 border border-amber-300/40 text-amber-200 text-xs sm:text-sm font-extrabold uppercase tracking-widest mb-2.5">
+            <span>❄️</span>
+            <span>Club CME · 18 de Diciembre</span>
+            <span>❄️</span>
+          </div>
+          <h1 class="text-3xl sm:text-5xl md:text-6xl font-black tracking-tight text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.55)]">
+            GYMKANA NAVIDEÑA 2026
+          </h1>
+          <p id="leaderboardNotice" class="text-xs sm:text-sm text-emerald-200/85 mt-2 font-medium">
+            Clasificación en directo de los 8 equipos
+          </p>
+        </div>
+
+        <!-- 8 Barras horizontales de colores distintos con reordenación animada -->
+        <div id="barsStage" class="relative space-y-3 sm:space-y-3.5 pb-6"></div>
+      </div>
+
+      <!-- Pie de pantalla del proyector -->
+      <footer class="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-white/65">
+        <span>🎄 Gymkana Navideña 2026 · CME</span>
+        <span id="lastUpdatedLabel">Esperando sincronización...</span>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL DISCRETO DE CONFIGURACIÓN (URL APPS SCRIPT Y MODO SIMULACIÓN)   -->
+  <!-- ===================================================================== -->
+  <div id="configModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-5 animate-pop-in">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl font-bold">
+            🔗
+          </div>
+          <div>
+            <h3 class="text-lg font-black text-slate-900">Conexión y Modo de Prueba</h3>
+            <p class="text-xs text-slate-500">Google Apps Script · Gymkana Navideña 2026</p>
+          </div>
+        </div>
+        <button
+          id="closeConfigBtn"
+          type="button"
+          class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+          aria-label="Cerrar configuración"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Estado actual -->
+      <div id="modalStatusBox" class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium"></div>
+
+      <!-- Campo URL de Apps Script -->
+      <div>
+        <label for="scriptUrlInput" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">
+          URL de Google Apps Script (/exec)
+        </label>
+        <input
+          id="scriptUrlInput"
+          type="url"
+          class="w-full rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-emerald-600 px-3.5 py-2.5 text-xs font-mono text-slate-800 focus:outline-none"
+        />
+      </div>
+
+      <!-- Selector de modo: Conectado a Google Sheets vs Simulación Local -->
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button
+          id="saveUrlAndConnectBtn"
+          type="button"
+          class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition cursor-pointer"
+        >
+          Guardar y Conectar Sheets
+        </button>
+
+        <button
+          id="toggleSimulationBtn"
+          type="button"
+          class="py-3 px-4 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-sm transition cursor-pointer"
+        >
+          Activar Simulación Local
+        </button>
+      </div>
+
+      <!-- Reiniciar puntuaciones locales -->
+      <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+        <span class="text-[11px] text-slate-400">Datos guardados en este navegador (simulación)</span>
+        <button
+          id="resetLocalScoresBtn"
+          type="button"
+          class="text-xs font-bold text-red-600 hover:text-red-700 underline cursor-pointer"
+        >
+          Reiniciar a 0
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT DE LA APLICACIÓN                                           -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // URL oficial por defecto de Google Apps Script
+      const DEFAULT_APPS_SCRIPT_URL =
+        'https://script.google.com/macros/s/AKfycbxTwianderU_RXTlEyvZLsosy-rnFZ-A_lrpcMm03N08fQLUMO0ppyxZ3RO0F09WRj8/exec';
+
+      // 9 Pestañas exactas de pruebas con colores vibrantes y claramente diferenciables
+      const TRIALS = [
+        {
+          name: 'Villancicos',
+          place: 'Radio',
+          icon: '🎤',
+          primary: '#dc2626',      // Rojo vibrante
+          dark: '#991b1b',         // Rojo oscuro
+          softBg: '#fef2f2',       // Fondo suave rojizo
+          badgeBg: '#fee2e2',
+          badgeText: '#991b1b'
+        },
+        {
+          name: 'Puzzles',
+          place: 'Sala estudio izq.',
+          icon: '🧩',
+          primary: '#059669',      // Verde esmeralda
+          dark: '#065f46',
+          softBg: '#ecfdf5',
+          badgeBg: '#d1fae5',
+          badgeText: '#065f46'
+        },
+        {
+          name: 'Estratos',
+          place: 'Sala estudio dcha.',
+          icon: '🛢️',
+          primary: '#2563eb',      // Azul eléctrico
+          dark: '#1e40af',
+          softBg: '#eff6ff',
+          badgeBg: '#dbeafe',
+          badgeText: '#1e40af'
+        },
+        {
+          name: 'Ping-pong',
+          place: 'Sala ping-pong',
+          icon: '🏓',
+          primary: '#ea580c',      // Naranja intenso
+          dark: '#9a3412',
+          softBg: '#fff7ed',
+          badgeBg: '#ffedd5',
+          badgeText: '#9a3412'
+        },
+        {
+          name: 'Oráculo',
+          place: 'Sala arreglos',
+          icon: '🔮',
+          primary: '#7c3aed',      // Violeta / Morado
+          dark: '#5b21b6',
+          softBg: '#f5f3ff',
+          badgeBg: '#ede9fe',
+          badgeText: '#5b21b6'
+        },
+        {
+          name: 'Largueros',
+          place: 'Pabellón / Exterior',
+          icon: '⚽',
+          primary: '#0891b2',      // Turquesa / Cian
+          dark: '#155e75',
+          softBg: '#ecfeff',
+          badgeBg: '#cffafe',
+          badgeText: '#155e75'
+        },
+        {
+          name: 'Canastas',
+          place: 'Pabellón / Exterior',
+          icon: '🏀',
+          primary: '#d97706',      // Ámbar / Dorado
+          dark: '#92400e',
+          softBg: '#fffbeb',
+          badgeBg: '#fef3c7',
+          badgeText: '#92400e'
+        },
+        {
+          name: 'Pádel',
+          place: 'Pista Pádel',
+          icon: '🎾',
+          primary: '#db2777',      // Rosa fucsia
+          dark: '#9d174d',
+          softBg: '#fdf2f8',
+          badgeBg: '#fce7f3',
+          badgeText: '#9d174d'
+        },
+        {
+          name: 'Bolas locas',
+          place: 'Balcón Pabellón',
+          icon: '🥎',
+          primary: '#4f46e5',      // Índigo profundo
+          dark: '#3730a3',
+          softBg: '#eef2ff',
+          badgeBg: '#e0e7ff',
+          badgeText: '#3730a3'
+        }
+      ];
+
+      // 8 Equipos exactos con colores distintos para la clasificación general
+      const TEAMS = [
+        { name: 'CAMELLOS',     emoji: '🐪', colorFrom: '#f59e0b', colorTo: '#fbbf24', hex: '#f59e0b' },
+        { name: 'RENOS',        emoji: '🦌', colorFrom: '#ef4444', colorTo: '#f87171', hex: '#ef4444' },
+        { name: 'MAGOS',        emoji: '👑', colorFrom: '#8b5cf6', colorTo: '#a78bfa', hex: '#8b5cf6' },
+        { name: 'PASTORES',     emoji: '🐑', colorFrom: '#10b981', colorTo: '#34d399', hex: '#10b981' },
+        { name: 'ESTRELLAS',    emoji: '⭐', colorFrom: '#eab308', colorTo: '#fde047', hex: '#eab308' },
+        { name: 'ÁNGELES',      emoji: '👼', colorFrom: '#0ea5e9', colorTo: '#38bdf8', hex: '#0ea5e9' },
+        { name: 'TAMBORILEROS', emoji: '🥁', colorFrom: '#f97316', colorTo: '#fb923c', hex: '#f97316' },
+        { name: 'COHETES',      emoji: '🚀', colorFrom: '#ec4899', colorTo: '#f472b6', hex: '#ec4899' }
+      ];
+
+      // Claves de almacenamiento local
+      const STORAGE_KEYS = {
+        url: 'cme_gymkana_2026_script_url',
+        sim: 'cme_gymkana_2026_sim_mode',
+        data: 'cme_gymkana_2026_local_scores'
+      };
+
+      // Estado de la aplicación
+      const appState = {
+        scriptUrl: localStorage.getItem(STORAGE_KEYS.url) || DEFAULT_APPS_SCRIPT_URL,
+        simulationMode: localStorage.getItem(STORAGE_KEYS.sim) === 'true',
+        selectedTrialIndex: 0,
+        selectedTeamIndex: 0,
+        localScores: loadLocalScores(),
+        pollTimer: null,
+        leaderboardOpen: false
+      };
+
+      // Elementos del DOM
+      const el = {
+        body: document.body,
+        monitorView: document.getElementById('monitorView'),
+        leaderboardView: document.getElementById('leaderboardView'),
+        trialCard: document.getElementById('trialCard'),
+        trialBanner: document.getElementById('trialBanner'),
+        trialIconBox: document.getElementById('trialIconBox'),
+        trialBannerTitle: document.getElementById('trialBannerTitle'),
+        trialPlaceBadge: document.getElementById('trialPlaceBadge'),
+        activeTrialColorTag: document.getElementById('activeTrialColorTag'),
+        trialSelect: document.getElementById('trialSelect'),
+        trialPills: document.getElementById('trialPills'),
+        teamSelect: document.getElementById('teamSelect'),
+        attemptCounterBadge: document.getElementById('attemptCounterBadge'),
+        pointsInput: document.getElementById('pointsInput'),
+        feedbackBox: document.getElementById('feedbackBox'),
+        feedbackIcon: document.getElementById('feedbackIcon'),
+        feedbackTitle: document.getElementById('feedbackTitle'),
+        feedbackDetail: document.getElementById('feedbackDetail'),
+        saveBtn: document.getElementById('saveBtn'),
+        saveSpinner: document.getElementById('saveSpinner'),
+        saveBtnText: document.getElementById('saveBtnText'),
+        scoreForm: document.getElementById('scoreForm'),
+        openLeaderboardBtn: document.getElementById('openLeaderboardBtn'),
+        backToMonitorBtn: document.getElementById('backToMonitorBtn'),
+        refreshLeaderboardBtn: document.getElementById('refreshLeaderboardBtn'),
+        refreshIcon: document.getElementById('refreshIcon'),
+        barsStage: document.getElementById('barsStage'),
+        snowContainer: document.getElementById('snowContainer'),
+        liveSyncBadge: document.getElementById('liveSyncBadge'),
+        leaderboardNotice: document.getElementById('leaderboardNotice'),
+        lastUpdatedLabel: document.getElementById('lastUpdatedLabel'),
+        // Conexión y modal
+        connectionDot: document.getElementById('connectionDot'),
+        connectionStatusText: document.getElementById('connectionStatusText'),
+        configBtnLabel: document.getElementById('configBtnLabel'),
+        openConfigBtn: document.getElementById('openConfigBtn'),
+        closeConfigBtn: document.getElementById('closeConfigBtn'),
+        configModal: document.getElementById('configModal'),
+        modalStatusBox: document.getElementById('modalStatusBox'),
+        scriptUrlInput: document.getElementById('scriptUrlInput'),
+        saveUrlAndConnectBtn: document.getElementById('saveUrlAndConnectBtn'),
+        toggleSimulationBtn: document.getElementById('toggleSimulationBtn'),
+        resetLocalScoresBtn: document.getElementById('resetLocalScoresBtn')
+      };
+
+      // ---------------------------------------------------------------------
+      // Gestión de datos locales (para simulación y respaldo inmediato)
+      // ---------------------------------------------------------------------
+      function createEmptyScores() {
+        const map = {};
+        TRIALS.forEach((trial) => {
+          map[trial.name] = {};
+          TEAMS.forEach((team) => {
+            map[trial.name][team.name] = [];
+          });
+        });
+        return map;
+      }
+
+      function loadLocalScores() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.data);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') return parsed;
+          }
+        } catch (err) {
+          console.warn('Error leyendo datos locales:', err);
+        }
+        return createEmptyScores();
+      }
+
+      function saveLocalScores() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.data, JSON.stringify(appState.localScores));
+        } catch (err) {
+          console.warn('Error guardando datos locales:', err);
+        }
+      }
+
+      function recordLocalScore(trialName, teamName, score) {
+        if (!appState.localScores[trialName]) {
+          appState.localScores[trialName] = {};
+        }
+        if (!Array.isArray(appState.localScores[trialName][teamName])) {
+          appState.localScores[trialName][teamName] = [];
+        }
+        appState.localScores[trialName][teamName].push(score);
+        saveLocalScores();
+        return appState.localScores[trialName][teamName].length;
+      }
+
+      function computeLocalStandings() {
+        return TEAMS.map((team) => {
+          let total = 0;
+          TRIALS.forEach((trial) => {
+            const arr = (appState.localScores[trial.name] && appState.localScores[trial.name][team.name]) || [];
+            for (let i = 0; i < arr.length; i++) {
+              total += Number(arr[i]) || 0;
+            }
+          });
+          return {
+            ...team,
+            score: Math.round(total * 100) / 100
+          };
+        });
+      }
+
+      // ---------------------------------------------------------------------
+      // Inicialización de selectores y píldoras rápidas de pruebas
+      // ---------------------------------------------------------------------
+      function populateSelectors() {
+        el.trialSelect.innerHTML = '';
+        el.trialPills.innerHTML = '';
+
+        TRIALS.forEach((trial, idx) => {
+          const option = document.createElement('option');
+          option.value = String(idx);
+          option.textContent = `${trial.icon} ${trial.name} (${trial.place})`;
+          el.trialSelect.appendChild(option);
+
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.dataset.trialIdx = String(idx);
+          pill.className =
+            'px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all cursor-pointer active:scale-95';
+          pill.textContent = `${trial.icon} ${trial.name}`;
+          pill.addEventListener('click', () => {
+            applyTrialTheme(idx);
+          });
+          el.trialPills.appendChild(pill);
+        });
+
+        el.teamSelect.innerHTML = '';
+        TEAMS.forEach((team, idx) => {
+          const option = document.createElement('option');
+          option.value = String(idx);
+          option.textContent = `${team.emoji} ${team.name}`;
+          el.teamSelect.appendChild(option);
+        });
+      }
+
+      // Aplica un tema cromático claro y distintivo cada vez que cambia la prueba
+      function applyTrialTheme(index) {
+        const safeIdx = Math.max(0, Math.min(TRIALS.length - 1, index));
+        appState.selectedTrialIndex = safeIdx;
+        const trial = TRIALS[safeIdx];
+
+        el.trialSelect.value = String(safeIdx);
+        el.body.style.backgroundColor = trial.softBg;
+        el.trialCard.style.borderColor = trial.primary;
+        el.trialCard.style.boxShadow = `0 20px 45px -18px ${trial.primary}55`;
+
+        el.trialBanner.style.background = `linear-gradient(135deg, ${trial.primary} 0%, ${trial.dark} 100%)`;
+        el.trialIconBox.textContent = trial.icon;
+        el.trialBannerTitle.textContent = trial.name;
+        el.trialPlaceBadge.textContent = trial.place;
+
+        el.activeTrialColorTag.textContent = `${trial.icon} ${trial.name}`;
+        el.activeTrialColorTag.style.backgroundColor = trial.badgeBg;
+        el.activeTrialColorTag.style.color = trial.badgeText;
+
+        el.trialSelect.style.borderColor = trial.primary;
+        el.saveBtn.style.background = `linear-gradient(135deg, ${trial.primary} 0%, ${trial.dark} 100%)`;
+
+        // Actualizar estilo de las píldoras rápidas
+        const pills = el.trialPills.querySelectorAll('button[data-trial-idx]');
+        pills.forEach((btn) => {
+          const bIdx = Number(btn.dataset.trialIdx);
+          const bTrial = TRIALS[bIdx];
+          if (bIdx === safeIdx) {
+            btn.style.backgroundColor = bTrial.primary;
+            btn.style.borderColor = bTrial.primary;
+            btn.style.color = '#ffffff';
+            btn.style.transform = 'scale(1.03)';
+          } else {
+            btn.style.backgroundColor = bTrial.softBg;
+            btn.style.borderColor = `${bTrial.primary}44`;
+            btn.style.color = bTrial.dark;
+            btn.style.transform = 'scale(1)';
+          }
+        });
+
+        updateAttemptBadge();
+      }
+
+      function updateAttemptBadge() {
+        const trial = TRIALS[appState.selectedTrialIndex];
+        const team = TEAMS[appState.selectedTeamIndex];
+        const count =
+          (appState.localScores[trial.name] && appState.localScores[trial.name][team.name] && appState.localScores[trial.name][team.name].length) ||
+          0;
+
+        if (appState.simulationMode) {
+          el.attemptCounterBadge.textContent = count >= 10 ? '10/10 intentos (lleno)' : `Siguiente: PUNTOS ${count + 1}`;
+        } else {
+          el.attemptCounterBadge.textContent = count > 0 ? `Registrados aquí: ${count} · Siguiente: ~${count + 1}` : 'Listo para enviar a Sheets';
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // Mensajes de estado ("Puntuación guardada" o errores de validación)
+      // ---------------------------------------------------------------------
+      function showFeedback(type, title, detail) {
+        el.feedbackBox.classList.remove('hidden');
+        if (type === 'success') {
+          el.feedbackBox.className =
+            'rounded-2xl p-4 border bg-emerald-50 border-emerald-300 text-emerald-950 text-sm animate-pop-in';
+          el.feedbackIcon.textContent = '✅';
+        } else if (type === 'warning') {
+          el.feedbackBox.className =
+            'rounded-2xl p-4 border bg-amber-50 border-amber-300 text-amber-950 text-sm animate-pop-in';
+          el.feedbackIcon.textContent = '⚠️';
+        } else {
+          el.feedbackBox.className =
+            'rounded-2xl p-4 border bg-red-50 border-red-300 text-red-950 text-sm animate-pop-in';
+          el.feedbackIcon.textContent = '❌';
+        }
+        el.feedbackTitle.textContent = title;
+        el.feedbackDetail.textContent = detail || '';
+        el.feedbackDetail.classList.toggle('hidden', !detail);
+      }
+
+      function hideFeedback() {
+        el.feedbackBox.classList.add('hidden');
+      }
+
+      // ---------------------------------------------------------------------
+      // Comunicación con Google Apps Script (POST para guardar / GET para leer)
+      // ---------------------------------------------------------------------
+      function updateConnectionBadge() {
+        if (appState.simulationMode) {
+          el.connectionDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse';
+          el.connectionStatusText.textContent = 'Simulación Local';
+          el.connectionStatusText.className = 'font-bold text-amber-700';
+          el.configBtnLabel.textContent = 'Simulación Activa';
+          el.liveSyncBadge.textContent = 'Modo Simulación Local · En vivo';
+          el.modalStatusBox.className = 'p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-xs font-medium';
+          el.modalStatusBox.innerHTML =
+            'Estás en <strong>Modo Simulación Local</strong>. Los puntos se guardan en este dispositivo sin modificar la hoja de Google Sheets.';
+        } else {
+          el.connectionDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+          el.connectionStatusText.textContent = 'Conectado a Sheets';
+          el.connectionStatusText.className = 'font-bold text-emerald-700';
+          el.configBtnLabel.textContent = 'Configuración';
+          el.liveSyncBadge.textContent = 'Google Sheets · Actualización cada 6s';
+          el.modalStatusBox.className = 'p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs font-medium';
+          el.modalStatusBox.innerHTML =
+            'Conectado por defecto a <strong>Google Apps Script</strong>. Cada envío actualiza la celda correspondiente en tu hoja de cálculo.';
+        }
+      }
+
+      async function sendScoreToAppsScript(payload) {
+        // Primero intentamos POST con CORS estándar; si Google Apps Script devuelve respuesta JSON, la leemos.
+        // Si el navegador bloquea o falla CORS tras ejecutar el script, usamos fallback con mode: 'no-cors'.
+        try {
+          const response = await fetch(appState.scriptUrl, {
+            method: 'POST',
+            mode: 'cors',
+            headers: {
+              'Content-Type': 'text/plain;charset=utf-8'
+            },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const text = await response.text();
+          if (text) {
+            try {
+              const json = JSON.parse(text);
+              if (json && json.ok === false) {
+                throw new Error(json.error || 'Error devuelto por Google Apps Script');
+              }
+            } catch (parseErr) {
+              if (parseErr.message && parseErr.message.includes('Error devuelto por Google Apps Script')) {
+                throw parseErr;
+              }
+            }
+          }
+          return { delivered: true, mode: 'cors' };
+        } catch (corsError) {
+          // Fallback compatible con redirecciones de Google Apps Script
+          await fetch(appState.scriptUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: {
+              'Content-Type': 'text/plain;charset=utf-8'
+            },
+            body: JSON.stringify(payload)
+          });
+          return { delivered: true, mode: 'no-cors' };
+        }
+      }
+
+      async function fetchStandingsFromAppsScript() {
+        const sep = appState.scriptUrl.includes('?') ? '&' : '?';
+        const url = `${appState.scriptUrl}${sep}_=${Date.now()}`;
+        const response = await fetch(url, { method: 'GET', mode: 'cors' });
+        if (!response.ok) {
+          throw new Error(`No se pudo consultar la clasificación (${response.status})`);
+        }
+        const data = await response.json();
+        if (!data || data.ok === false || !Array.isArray(data.clasificacion)) {
+          throw new Error((data && data.error) || 'Respuesta de clasificación no válida');
+        }
+
+        return TEAMS.map((team) => {
+          const match = data.clasificacion.find(
+            (item) => String(item.equipo || '').trim().toUpperCase() === team.name
+          );
+          const rawVal = match ? String(match.puntos).replace(',', '.') : '0';
+          const num = parseFloat(rawVal);
+          return {
+            ...team,
+            score: Number.isFinite(num) ? Math.round(num * 100) / 100 : 0
+          };
+        });
+      }
+
+      // ---------------------------------------------------------------------
+      // Envío del formulario de puntuación
+      // ---------------------------------------------------------------------
+      async function handleFormSubmit(e) {
+        e.preventDefault();
+        hideFeedback();
+
+        const rawPoints = el.pointsInput.value.trim().replace(',', '.');
+        if (!rawPoints || isNaN(Number(rawPoints))) {
+          showFeedback('error', 'Puntuación no válida', 'Escribe un número entre 0 y 10 (se admiten decimales con punto o coma).');
+          el.pointsInput.focus();
+          return;
+        }
+
+        const points = Math.round(parseFloat(rawPoints) * 100) / 100;
+        if (points < 0 || points > 10) {
+          showFeedback('error', 'Fuera de rango (0 a 10)', 'La puntuación de cada prueba debe estar entre 0 y 10 puntos.');
+          el.pointsInput.focus();
+          return;
+        }
+
+        const trial = TRIALS[appState.selectedTrialIndex];
+        const team = TEAMS[appState.selectedTeamIndex];
+        const payload = {
+          prueba: trial.name,
+          equipo: team.name,
+          puntos: points
+        };
+
+        el.saveBtn.disabled = true;
+        el.saveSpinner.classList.remove('hidden');
+        el.saveBtnText.textContent = 'GUARDANDO...';
+
+        try {
+          if (appState.simulationMode) {
+            const currentCount =
+              (appState.localScores[trial.name] && appState.localScores[trial.name][team.name] && appState.localScores[trial.name][team.name].length) ||
+              0;
+            if (currentCount >= 10) {
+              throw new Error('Este equipo ya ha completado los 10 intentos en esta prueba.');
+            }
+            const attemptNum = recordLocalScore(trial.name, team.name, points);
+            el.pointsInput.value = '';
+            updateAttemptBadge();
+            showFeedback(
+              'success',
+              'Puntuación guardada',
+              `${team.emoji} ${team.name} · ${trial.name} (PUNTOS ${attemptNum}) → ${points} pts [Simulación Local]`
+            );
+          } else {
+            await sendScoreToAppsScript(payload);
+            recordLocalScore(trial.name, team.name, points);
+            el.pointsInput.value = '';
+            updateAttemptBadge();
+            showFeedback(
+              'success',
+              'Puntuación guardada',
+              `${team.emoji} ${team.name} · ${trial.name} → ${points} pts`
+            );
+          }
+        } catch (err) {
+          showFeedback('error', 'No se pudo guardar', err.message || 'Error de conexión.');
+        } finally {
+          el.saveBtn.disabled = false;
+          el.saveSpinner.classList.add('hidden');
+          el.saveBtnText.textContent = 'GUARDAR PUNTUACIÓN';
+        }
+      }
+
+      // ---------------------------------------------------------------------
+      // Clasificación General animada (FLIP + barras horizontales de colores)
+      // ---------------------------------------------------------------------
+      function createSnowflakes() {
+        const flakes = ['❄', '❅', '✻', '•'];
+        el.snowContainer.innerHTML = '';
+        for (let i = 0; i < 28; i++) {
+          const span = document.createElement('span');
+          span.className = 'snowflake';
+          span.textContent = flakes[i % flakes.length];
+          const left = Math.round((i / 28) * 100 + ((i * 7) % 6));
+          const duration = 8 + (i % 8) * 1.4;
+          const delay = -((i * 1.7) % 10);
+          const drift = (i % 2 === 0 ? 1 : -1) * (15 + (i % 5) * 12);
+          const size = 12 + (i % 4) * 5;
+
+          span.style.left = `${left}%`;
+          span.style.fontSize = `${size}px`;
+          span.style.setProperty('--duration', `${duration}s`);
+          span.style.setProperty('--delay', `${delay}s`);
+          span.style.setProperty('--drift', `${drift}px`);
+          el.snowContainer.appendChild(span);
+        }
+      }
+
+      function renderAnimatedBars(standings) {
+        const sorted = [...standings].sort((a, b) => b.score - a.score);
+        const maxScore = Math.max(...sorted.map((s) => s.score), 10);
+
+        // 1. Medir posiciones verticales actuales (FLIP - First)
+        const prevTops = new Map();
+        el.barsStage.querySelectorAll('[data-team]').forEach((card) => {
+          prevTops.set(card.dataset.team, card.getBoundingClientRect().top);
+        });
+
+        // 2. Reordenar nodos en el DOM según ranking
+        sorted.forEach((team, idx) => {
+          const position = idx + 1;
+          let card = el.barsStage.querySelector(`[data-team="${team.name}"]`);
+
+          if (!card) {
+            card = document.createElement('div');
+            card.dataset.team = team.name;
+            card.className =
+              'leaderboard-row rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-3 sm:p-4 shadow-lg';
+
+            card.innerHTML = `
+              <div class="flex items-center justify-between gap-3 mb-2">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="pos-badge w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center font-black text-sm sm:text-base shrink-0"></span>
+                  <span class="text-2xl sm:text-3xl leading-none shrink-0">${team.emoji}</span>
+                  <span class="font-black text-base sm:text-xl tracking-wide truncate text-white">${team.name}</span>
+                </div>
+                <div class="text-right shrink-0">
+                  <span class="score-value font-black text-xl sm:text-3xl tabular-nums text-amber-300"></span>
+                  <span class="text-xs sm:text-sm font-bold text-white/70 ml-1">pts</span>
+                </div>
+              </div>
+              <div class="w-full h-5 sm:h-6 rounded-full bg-black/35 overflow-hidden p-0.5 border border-white/10">
+                <div
+                  class="bar-fill leaderboard-bar-fill h-full rounded-full"
+                  style="width: 0%; background: linear-gradient(90deg, ${team.colorFrom}, ${team.colorTo});"
+                ></div>
+              </div>
+            `;
+            el.barsStage.appendChild(card);
+          }
+
+          // Actualizar posición, medalla y puntuación
+          const posBadge = card.querySelector('.pos-badge');
+          if (position === 1) {
+            posBadge.textContent = '🥇';
+            posBadge.className =
+              'pos-badge w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center font-black text-lg bg-amber-400/25 border border-amber-300/60 shrink-0';
+            card.style.borderColor = 'rgba(251, 191, 36, 0.55)';
+          } else if (position === 2) {
+            posBadge.textContent = '🥈';
+            posBadge.className =
+              'pos-badge w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center font-black text-lg bg-slate-300/20 border border-slate-200/40 shrink-0';
+            card.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+          } else if (position === 3) {
+            posBadge.textContent = '🥉';
+            posBadge.className =
+              'pos-badge w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center font-black text-lg bg-orange-400/20 border border-orange-300/40 shrink-0';
+            card.style.borderColor = 'rgba(255, 255, 255, 0.16)';
+          } else {
+            posBadge.textContent = `#${position}`;
+            posBadge.className =
+              'pos-badge w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center font-black text-sm sm:text-base bg-white/10 text-white/80 shrink-0';
+            card.style.borderColor = 'rgba(255, 255, 255, 0.14)';
+          }
+
+          card.querySelector('.score-value').textContent = String(team.score);
+
+          // Ancho proporcional al líder (mínimo 3% si tiene puntos)
+          const pct = team.score > 0 ? Math.max(4, Math.min(100, (team.score / maxScore) * 100)) : 0;
+          const barFill = card.querySelector('.bar-fill');
+          requestAnimationFrame(() => {
+            barFill.style.width = `${pct}%`;
+          });
+
+          // Mover elemento al orden correcto
+          el.barsStage.appendChild(card);
+        });
+
+        // 3. Animar desplazamiento vertical FLIP (Invert + Play)
+        requestAnimationFrame(() => {
+          el.barsStage.querySelectorAll('[data-team]').forEach((card) => {
+            const teamName = card.dataset.team;
+            if (!prevTops.has(teamName)) return;
+            const oldTop = prevTops.get(teamName);
+            const newTop = card.getBoundingClientRect().top;
+            const deltaY = oldTop - newTop;
+            if (Math.abs(deltaY) > 1) {
+              card.style.transition = 'none';
+              card.style.transform = `translateY(${deltaY}px)`;
+              requestAnimationFrame(() => {
+                card.style.transition = 'transform 0.55s cubic-bezier(0.22, 1, 0.36, 1)';
+                card.style.transform = 'translateY(0)';
+              });
+            }
+          });
+        });
+      }
+
+      async function refreshLeaderboard() {
+        el.refreshIcon.classList.add('animate-spin');
+        try {
+          let standings;
+          if (appState.simulationMode) {
+            standings = computeLocalStandings();
+            el.leaderboardNotice.textContent = 'Mostrando puntuaciones en Modo Simulación Local';
+          } else {
+            try {
+              standings = await fetchStandingsFromAppsScript();
+              el.leaderboardNotice.textContent = 'Sincronizado directamente con la pestaña General de Google Sheets';
+            } catch (remoteErr) {
+              standings = computeLocalStandings();
+              el.leaderboardNotice.textContent =
+                'Mostrando datos locales guardados en este equipo (comprueba publicación de Apps Script para lectura externa)';
+            }
+          }
+
+          renderAnimatedBars(standings);
+          const now = new Date();
+          el.lastUpdatedLabel.textContent = `Última actualización: ${now.toLocaleTimeString('es-ES')}`;
+        } finally {
+          setTimeout(() => {
+            el.refreshIcon.classList.remove('animate-spin');
+          }, 350);
+        }
+      }
+
+      function openLeaderboard() {
+        appState.leaderboardOpen = true;
+        el.leaderboardView.classList.remove('hidden');
+        refreshLeaderboard();
+        clearInterval(appState.pollTimer);
+        appState.pollTimer = setInterval(refreshLeaderboard, 6000);
+      }
+
+      function closeLeaderboard() {
+        appState.leaderboardOpen = false;
+        el.leaderboardView.classList.add('hidden');
+        clearInterval(appState.pollTimer);
+        appState.pollTimer = null;
+      }
+
+      // ---------------------------------------------------------------------
+      // Eventos de interfaz
+      // ---------------------------------------------------------------------
+      function bindEvents() {
+        el.trialSelect.addEventListener('change', (e) => {
+          applyTrialTheme(Number(e.target.value));
+        });
+
+        el.teamSelect.addEventListener('change', (e) => {
+          appState.selectedTeamIndex = Number(e.target.value);
+          updateAttemptBadge();
+        });
+
+        document.querySelectorAll('.quick-score-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            el.pointsInput.value = btn.dataset.quickScore;
+            el.pointsInput.focus();
+          });
+        });
+
+        el.scoreForm.addEventListener('submit', handleFormSubmit);
+
+        el.openLeaderboardBtn.addEventListener('click', openLeaderboard);
+        el.backToMonitorBtn.addEventListener('click', closeLeaderboard);
+        el.refreshLeaderboardBtn.addEventListener('click', refreshLeaderboard);
+
+        // Modal de configuración
+        el.openConfigBtn.addEventListener('click', () => {
+          el.scriptUrlInput.value = appState.scriptUrl;
+          el.toggleSimulationBtn.textContent = appState.simulationMode
+            ? 'Volver a Google Sheets'
+            : 'Activar Simulación Local';
+          updateConnectionBadge();
+          el.configModal.classList.remove('hidden');
+        });
+
+        el.closeConfigBtn.addEventListener('click', () => {
+          el.configModal.classList.add('hidden');
+        });
+
+        el.configModal.addEventListener('click', (e) => {
+          if (e.target === el.configModal) {
+            el.configModal.classList.add('hidden');
+          }
+        });
+
+        el.saveUrlAndConnectBtn.addEventListener('click', () => {
+          const url = el.scriptUrlInput.value.trim() || DEFAULT_APPS_SCRIPT_URL;
+          appState.scriptUrl = url;
+          appState.simulationMode = false;
+          localStorage.setItem(STORAGE_KEYS.url, url);
+          localStorage.setItem(STORAGE_KEYS.sim, 'false');
+          updateConnectionBadge();
+          updateAttemptBadge();
+          el.configModal.classList.add('hidden');
+          showFeedback('success', 'Conectado a Google Sheets', 'URL de Google Apps Script guardada y activa.');
+          if (appState.leaderboardOpen) refreshLeaderboard();
+        });
+
+        el.toggleSimulationBtn.addEventListener('click', () => {
+          appState.simulationMode = !appState.simulationMode;
+          localStorage.setItem(STORAGE_KEYS.sim, String(appState.simulationMode));
+          updateConnectionBadge();
+          updateAttemptBadge();
+          el.configModal.classList.add('hidden');
+          if (appState.leaderboardOpen) refreshLeaderboard();
+        });
+
+        el.resetLocalScoresBtn.addEventListener('click', () => {
+          appState.localScores = createEmptyScores();
+          saveLocalScores();
+          updateAttemptBadge();
+          el.configModal.classList.add('hidden');
+          showFeedback('warning', 'Datos locales reiniciados', 'Las puntuaciones almacenadas en este navegador se han puesto a 0.');
+          if (appState.leaderboardOpen) refreshLeaderboard();
+        });
+      }
+
+      // Arranque inicial
+      populateSelectors();
+      createSnowflakes();
+      updateConnectionBadge();
+      applyTrialTheme(0);
+      bindEvents();
+    })();
+  </script>
+</body>
+</html>
