@@ -1,4 +1,4 @@
-<!-- Versión 4 -->
+<!-- Versión 5 -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -253,24 +253,19 @@
         <!-- Cuerpo del formulario -->
         <form id="scoreForm" novalidate class="p-5 sm:p-7 space-y-6">
 
-          <!-- 1. Selector de PRUEBA -->
+          <!-- 1. Selección de PRUEBA mediante botones de colores -->
           <div class="space-y-2.5">
             <div class="flex items-center justify-between">
-              <label for="trialSelect" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
+              <span class="block text-xs font-extrabold uppercase tracking-wider text-slate-600">
                 1. Elige la prueba
-              </label>
+              </span>
               <span id="activeTrialColorTag" class="text-xs font-bold px-2.5 py-0.5 rounded-full">
                 Villancicos
               </span>
             </div>
 
-            <select
-              id="trialSelect"
-              class="w-full rounded-2xl border-2 px-4 py-3.5 text-base font-bold text-slate-900 bg-white shadow-2xs focus:outline-none transition cursor-pointer"
-            ></select>
-
-            <!-- Accesos rápidos visuales por color para cambiar de prueba en 1 toque -->
-            <div id="trialPills" class="flex flex-wrap gap-1.5 pt-1"></div>
+            <!-- Botones visuales por color para seleccionar la prueba en 1 toque -->
+            <div id="trialPills" class="flex flex-wrap gap-2 pt-0.5"></div>
           </div>
 
           <!-- 2. Selector de EQUIPO -->
@@ -584,7 +579,6 @@
         trialBannerTitle: document.getElementById('trialBannerTitle'),
         trialPlaceBadge: document.getElementById('trialPlaceBadge'),
         activeTrialColorTag: document.getElementById('activeTrialColorTag'),
-        trialSelect: document.getElementById('trialSelect'),
         trialPills: document.getElementById('trialPills'),
         teamSelect: document.getElementById('teamSelect'),
         pointsInput: document.getElementById('pointsInput'),
@@ -700,23 +694,17 @@
       }
 
       // ---------------------------------------------------------------------
-      // Inicialización de selectores y píldoras rápidas de pruebas
+      // Inicialización de botones de pruebas y selector de equipos
       // ---------------------------------------------------------------------
       function populateSelectors() {
-        el.trialSelect.innerHTML = '';
         el.trialPills.innerHTML = '';
 
         TRIALS.forEach((trial, idx) => {
-          const option = document.createElement('option');
-          option.value = String(idx);
-          option.textContent = `${trial.icon} ${trial.name} (${trial.place})`;
-          el.trialSelect.appendChild(option);
-
           const pill = document.createElement('button');
           pill.type = 'button';
           pill.dataset.trialIdx = String(idx);
           pill.className =
-            'px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all cursor-pointer active:scale-95';
+            'px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer active:scale-95';
           pill.textContent = `${trial.icon} ${trial.name}`;
           pill.addEventListener('click', () => {
             if (!enforceAccessGate()) return;
@@ -741,7 +729,6 @@
         appState.selectedTrialIndex = safeIdx;
         const trial = TRIALS[safeIdx];
 
-        el.trialSelect.value = String(safeIdx);
         el.body.style.backgroundColor = trial.softBg;
         el.trialCard.style.borderColor = trial.primary;
         el.trialCard.style.boxShadow = `0 20px 45px -18px ${trial.primary}55`;
@@ -755,7 +742,6 @@
         el.activeTrialColorTag.style.backgroundColor = trial.badgeBg;
         el.activeTrialColorTag.style.color = trial.badgeText;
 
-        el.trialSelect.style.borderColor = trial.primary;
         el.saveBtn.style.background = `linear-gradient(135deg, ${trial.primary} 0%, ${trial.dark} 100%)`;
 
         const pills = el.trialPills.querySelectorAll('button[data-trial-idx]');
@@ -1088,11 +1074,6 @@
       function bindEvents() {
         el.loginForm.addEventListener('submit', handleLoginSubmit);
         el.lockAppBtn.addEventListener('click', lockApplication);
-
-        el.trialSelect.addEventListener('change', (e) => {
-          if (!enforceAccessGate()) return;
-          applyTrialTheme(Number(e.target.value));
-        });
 
         el.teamSelect.addEventListener('change', (e) => {
           if (!enforceAccessGate()) return;
