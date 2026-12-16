@@ -1,4 +1,4 @@
-<!-- Versión 1 -->
+<!-- Versión 2 -->
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -46,6 +46,14 @@
         radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.28), transparent 45%),
         radial-gradient(circle at 50% 85%, rgba(245, 158, 11, 0.22), transparent 50%),
         linear-gradient(155deg, #071b16 0%, #0d2820 48%, #1a0d12 100%);
+    }
+
+    /* Fondo elegante para pantalla de bloqueo / clave */
+    .lock-bg {
+      background:
+        radial-gradient(circle at 20% 18%, rgba(220, 38, 38, 0.22), transparent 45%),
+        radial-gradient(circle at 80% 82%, rgba(5, 150, 105, 0.2), transparent 45%),
+        linear-gradient(160deg, #0f172a 0%, #1e293b 55%, #18181b 100%);
     }
 
     /* Copos de nieve animados */
@@ -107,9 +115,84 @@
 <body class="bg-slate-100 text-slate-900">
 
   <!-- ===================================================================== -->
+  <!-- PANTALLA DE ACCESO / CLAVE OBLIGATORIA (BLOQUEA FICHA Y PROYECTOR)   -->
+  <!-- ===================================================================== -->
+  <section
+    id="loginView"
+    class="fixed inset-0 z-50 lock-bg text-white flex items-center justify-center p-4 overflow-y-auto"
+    aria-label="Acceso a Gymkana Navideña 2026"
+  >
+    <div class="w-full max-w-md bg-white/95 text-slate-900 rounded-3xl shadow-2xl border-2 border-amber-300/60 p-6 sm:p-8 space-y-6 animate-pop-in">
+      <div class="text-center space-y-2">
+        <div class="mx-auto w-16 h-16 rounded-2xl bg-slate-900 text-white flex flex-col items-center justify-center shadow-md border-2 border-red-500">
+          <span class="text-[10px] font-extrabold tracking-widest text-amber-300 leading-none">CLUB</span>
+          <span class="text-xl font-black tracking-tight leading-tight">
+            CM<span class="text-red-500">E</span>
+          </span>
+        </div>
+
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs font-extrabold">
+          <span>🔒</span>
+          <span>Acceso restringido · Gymkana 2026</span>
+        </div>
+
+        <h1 class="text-2xl font-black tracking-tight text-slate-900">
+          GYMKANA NAVIDEÑA 2026
+        </h1>
+        <p class="text-xs text-slate-500">
+          Introduce la clave del club para acceder a la ficha de monitores y a la clasificación general.
+        </p>
+      </div>
+
+      <form id="loginForm" novalidate class="space-y-4">
+        <div>
+          <label for="accessKeyInput" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">
+            Clave de acceso
+          </label>
+          <input
+            id="accessKeyInput"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Introduce la clave"
+            class="w-full rounded-2xl border-2 border-slate-200 focus:border-red-600 px-4 py-3.5 text-base font-bold text-slate-900 bg-slate-50 focus:bg-white focus:outline-none transition"
+          />
+        </div>
+
+        <div id="loginErrorBox" class="hidden rounded-2xl p-3.5 bg-red-50 border border-red-300 text-red-800 text-xs font-bold flex items-center gap-2">
+          <span>❌</span>
+          <span id="loginErrorText">Clave incorrecta. Inténtalo de nuevo.</span>
+        </div>
+
+        <button
+          id="loginSubmitBtn"
+          type="submit"
+          class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-red-700 via-red-600 to-emerald-700 hover:brightness-110 active:scale-[0.99] disabled:opacity-60 text-white font-black text-sm sm:text-base tracking-wide shadow-lg flex items-center justify-center gap-2 transition cursor-pointer"
+        >
+          <svg id="loginSpinner" class="hidden w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+          </svg>
+          <span id="loginBtnText">ENTRAR A LA GYMKANA</span>
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+        <span id="loginModeHint">Verificación vía Google Apps Script</span>
+        <button
+          id="openLoginConfigBtn"
+          type="button"
+          class="font-bold text-slate-600 hover:text-slate-900 underline cursor-pointer"
+        >
+          ⚙️ Ajustes
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
   <!-- VISTA 1: FICHA DE MONITORES (REGISTRO DE PUNTUACIONES)                -->
   <!-- ===================================================================== -->
-  <div id="monitorView" class="min-h-screen flex flex-col justify-between py-5 px-4 sm:px-6 lg:px-8">
+  <div id="monitorView" class="hidden min-h-screen flex flex-col justify-between py-5 px-4 sm:px-6 lg:px-8">
     <div class="w-full max-w-2xl mx-auto space-y-5">
 
       <!-- Cabecera superior del Club CME y estado de conexión -->
@@ -137,7 +220,7 @@
           </div>
         </div>
 
-        <!-- Indicador de conexión + botón de ajustes -->
+        <!-- Indicador de conexión + botón de ajustes + bloquear -->
         <div class="flex items-center gap-2 ml-auto">
           <div class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 text-xs">
             <span id="connectionDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
@@ -147,10 +230,20 @@
           <button
             id="openConfigBtn"
             type="button"
-            class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
+            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer"
           >
             <span>⚙️</span>
             <span id="configBtnLabel">Configuración</span>
+          </button>
+
+          <button
+            id="lockAppBtn"
+            type="button"
+            title="Bloquear aplicación"
+            class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 active:scale-[0.98] text-red-700 text-xs font-bold flex items-center gap-1 transition cursor-pointer"
+          >
+            <span>🔒</span>
+            <span class="hidden sm:inline">Salir</span>
           </button>
         </div>
       </header>
@@ -372,7 +465,7 @@
   <!-- ===================================================================== -->
   <!-- MODAL DISCRETO DE CONFIGURACIÓN (URL APPS SCRIPT Y MODO SIMULACIÓN)   -->
   <!-- ===================================================================== -->
-  <div id="configModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+  <div id="configModal" class="hidden fixed inset-0 z-[60] bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-5 animate-pop-in">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div class="flex items-center gap-3">
@@ -453,15 +546,18 @@
       const DEFAULT_APPS_SCRIPT_URL =
         'https://script.google.com/macros/s/AKfycbxTwianderU_RXTlEyvZLsosy-rnFZ-A_lrpcMm03N08fQLUMO0ppyxZ3RO0F09WRj8/exec';
 
+      // Clave de respaldo local exclusiva del modo simulación local
+      const LOCAL_SIM_PASSKEY = 'cme2026';
+
       // 9 Pestañas exactas de pruebas con colores vibrantes y claramente diferenciables
       const TRIALS = [
         {
           name: 'Villancicos',
           place: 'Radio',
           icon: '🎤',
-          primary: '#dc2626',      // Rojo vibrante
-          dark: '#991b1b',         // Rojo oscuro
-          softBg: '#fef2f2',       // Fondo suave rojizo
+          primary: '#dc2626',
+          dark: '#991b1b',
+          softBg: '#fef2f2',
           badgeBg: '#fee2e2',
           badgeText: '#991b1b'
         },
@@ -469,7 +565,7 @@
           name: 'Puzzles',
           place: 'Sala estudio izq.',
           icon: '🧩',
-          primary: '#059669',      // Verde esmeralda
+          primary: '#059669',
           dark: '#065f46',
           softBg: '#ecfdf5',
           badgeBg: '#d1fae5',
@@ -479,7 +575,7 @@
           name: 'Estratos',
           place: 'Sala estudio dcha.',
           icon: '🛢️',
-          primary: '#2563eb',      // Azul eléctrico
+          primary: '#2563eb',
           dark: '#1e40af',
           softBg: '#eff6ff',
           badgeBg: '#dbeafe',
@@ -489,7 +585,7 @@
           name: 'Ping-pong',
           place: 'Sala ping-pong',
           icon: '🏓',
-          primary: '#ea580c',      // Naranja intenso
+          primary: '#ea580c',
           dark: '#9a3412',
           softBg: '#fff7ed',
           badgeBg: '#ffedd5',
@@ -499,7 +595,7 @@
           name: 'Oráculo',
           place: 'Sala arreglos',
           icon: '🔮',
-          primary: '#7c3aed',      // Violeta / Morado
+          primary: '#7c3aed',
           dark: '#5b21b6',
           softBg: '#f5f3ff',
           badgeBg: '#ede9fe',
@@ -509,7 +605,7 @@
           name: 'Largueros',
           place: 'Pabellón / Exterior',
           icon: '⚽',
-          primary: '#0891b2',      // Turquesa / Cian
+          primary: '#0891b2',
           dark: '#155e75',
           softBg: '#ecfeff',
           badgeBg: '#cffafe',
@@ -519,7 +615,7 @@
           name: 'Canastas',
           place: 'Pabellón / Exterior',
           icon: '🏀',
-          primary: '#d97706',      // Ámbar / Dorado
+          primary: '#d97706',
           dark: '#92400e',
           softBg: '#fffbeb',
           badgeBg: '#fef3c7',
@@ -529,7 +625,7 @@
           name: 'Pádel',
           place: 'Pista Pádel',
           icon: '🎾',
-          primary: '#db2777',      // Rosa fucsia
+          primary: '#db2777',
           dark: '#9d174d',
           softBg: '#fdf2f8',
           badgeBg: '#fce7f3',
@@ -539,7 +635,7 @@
           name: 'Bolas locas',
           place: 'Balcón Pabellón',
           icon: '🥎',
-          primary: '#4f46e5',      // Índigo profundo
+          primary: '#4f46e5',
           dark: '#3730a3',
           softBg: '#eef2ff',
           badgeBg: '#e0e7ff',
@@ -566,10 +662,12 @@
         data: 'cme_gymkana_2026_local_scores'
       };
 
-      // Estado de la aplicación
+      // Estado en memoria (la clave se mantiene en memoria y no desbloquea vistas hasta validarse)
       const appState = {
         scriptUrl: localStorage.getItem(STORAGE_KEYS.url) || DEFAULT_APPS_SCRIPT_URL,
         simulationMode: localStorage.getItem(STORAGE_KEYS.sim) === 'true',
+        authenticated: false,
+        authKey: '',
         selectedTrialIndex: 0,
         selectedTeamIndex: 0,
         localScores: loadLocalScores(),
@@ -580,6 +678,17 @@
       // Elementos del DOM
       const el = {
         body: document.body,
+        loginView: document.getElementById('loginView'),
+        loginForm: document.getElementById('loginForm'),
+        accessKeyInput: document.getElementById('accessKeyInput'),
+        loginErrorBox: document.getElementById('loginErrorBox'),
+        loginErrorText: document.getElementById('loginErrorText'),
+        loginSubmitBtn: document.getElementById('loginSubmitBtn'),
+        loginSpinner: document.getElementById('loginSpinner'),
+        loginBtnText: document.getElementById('loginBtnText'),
+        loginModeHint: document.getElementById('loginModeHint'),
+        openLoginConfigBtn: document.getElementById('openLoginConfigBtn'),
+        lockAppBtn: document.getElementById('lockAppBtn'),
         monitorView: document.getElementById('monitorView'),
         leaderboardView: document.getElementById('leaderboardView'),
         trialCard: document.getElementById('trialCard'),
@@ -623,6 +732,109 @@
         toggleSimulationBtn: document.getElementById('toggleSimulationBtn'),
         resetLocalScoresBtn: document.getElementById('resetLocalScoresBtn')
       };
+
+      // ---------------------------------------------------------------------
+      // Control de acceso y bloqueo de vistas
+      // ---------------------------------------------------------------------
+      function enforceAccessGate() {
+        if (!appState.authenticated) {
+          closeLeaderboard();
+          el.monitorView.classList.add('hidden');
+          el.leaderboardView.classList.add('hidden');
+          el.loginView.classList.remove('hidden');
+          el.body.style.backgroundColor = '#0f172a';
+          setTimeout(() => {
+            if (!appState.authenticated) el.accessKeyInput.focus();
+          }, 50);
+          return false;
+        }
+        el.loginView.classList.add('hidden');
+        el.monitorView.classList.remove('hidden');
+        applyTrialTheme(appState.selectedTrialIndex);
+        return true;
+      }
+
+      function showLoginError(msg) {
+        el.loginErrorText.textContent = msg;
+        el.loginErrorBox.classList.remove('hidden');
+      }
+
+      function hideLoginError() {
+        el.loginErrorBox.classList.add('hidden');
+      }
+
+      async function verifyAccessKey(key) {
+        const cleanKey = String(key || '').trim();
+        if (!cleanKey) {
+          throw new Error('Debes escribir la clave de acceso.');
+        }
+
+        // Respaldo local únicamente cuando está activado el Modo Simulación Local
+        if (appState.simulationMode) {
+          if (cleanKey === LOCAL_SIM_PASSKEY) {
+            return true;
+          }
+          throw new Error('Clave incorrecta en modo simulación local.');
+        }
+
+        // Verificación obligatoria contra el backend de Google Apps Script
+        const sep = appState.scriptUrl.includes('?') ? '&' : '?';
+        const url = `${appState.scriptUrl}${sep}action=login&clave=${encodeURIComponent(cleanKey)}&pin=${encodeURIComponent(cleanKey)}&_=${Date.now()}`;
+
+        const response = await fetch(url, { method: 'GET', mode: 'cors' });
+        if (!response.ok) {
+          throw new Error(`No se pudo verificar la clave con Google Apps Script (HTTP ${response.status}).`);
+        }
+
+        const data = await response.json();
+        if (data && (data.ok === true || data.autenticado === true)) {
+          return true;
+        }
+
+        throw new Error((data && data.error) || 'Clave incorrecta.');
+      }
+
+      async function handleLoginSubmit(e) {
+        e.preventDefault();
+        if (appState.authenticated) return;
+
+        hideLoginError();
+        const enteredKey = el.accessKeyInput.value;
+
+        el.loginSubmitBtn.disabled = true;
+        el.loginSpinner.classList.remove('hidden');
+        el.loginBtnText.textContent = 'VERIFICANDO...';
+
+        try {
+          const valid = await verifyAccessKey(enteredKey);
+          if (!valid) {
+            throw new Error('Clave incorrecta.');
+          }
+
+          appState.authenticated = true;
+          appState.authKey = enteredKey.trim();
+          el.accessKeyInput.value = '';
+          hideLoginError();
+          enforceAccessGate();
+        } catch (err) {
+          appState.authenticated = false;
+          appState.authKey = '';
+          showLoginError(err.message || 'No se pudo validar la clave.');
+          enforceAccessGate();
+        } finally {
+          el.loginSubmitBtn.disabled = false;
+          el.loginSpinner.classList.add('hidden');
+          el.loginBtnText.textContent = 'ENTRAR A LA GYMKANA';
+        }
+      }
+
+      function lockApplication() {
+        appState.authenticated = false;
+        appState.authKey = '';
+        el.accessKeyInput.value = '';
+        hideLoginError();
+        enforceAccessGate();
+      }
 
       // ---------------------------------------------------------------------
       // Gestión de datos locales (para simulación y respaldo inmediato)
@@ -707,6 +919,7 @@
             'px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all cursor-pointer active:scale-95';
           pill.textContent = `${trial.icon} ${trial.name}`;
           pill.addEventListener('click', () => {
+            if (!enforceAccessGate()) return;
             applyTrialTheme(idx);
           });
           el.trialPills.appendChild(pill);
@@ -723,6 +936,7 @@
 
       // Aplica un tema cromático claro y distintivo cada vez que cambia la prueba
       function applyTrialTheme(index) {
+        if (!appState.authenticated) return;
         const safeIdx = Math.max(0, Math.min(TRIALS.length - 1, index));
         appState.selectedTrialIndex = safeIdx;
         const trial = TRIALS[safeIdx];
@@ -744,7 +958,6 @@
         el.trialSelect.style.borderColor = trial.primary;
         el.saveBtn.style.background = `linear-gradient(135deg, ${trial.primary} 0%, ${trial.dark} 100%)`;
 
-        // Actualizar estilo de las píldoras rápidas
         const pills = el.trialPills.querySelectorAll('button[data-trial-idx]');
         pills.forEach((btn) => {
           const bIdx = Number(btn.dataset.trialIdx);
@@ -816,6 +1029,7 @@
           el.connectionStatusText.className = 'font-bold text-amber-700';
           el.configBtnLabel.textContent = 'Simulación Activa';
           el.liveSyncBadge.textContent = 'Modo Simulación Local · En vivo';
+          el.loginModeHint.textContent = 'Modo simulación local activo';
           el.modalStatusBox.className = 'p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-xs font-medium';
           el.modalStatusBox.innerHTML =
             'Estás en <strong>Modo Simulación Local</strong>. Los puntos se guardan en este dispositivo sin modificar la hoja de Google Sheets.';
@@ -825,6 +1039,7 @@
           el.connectionStatusText.className = 'font-bold text-emerald-700';
           el.configBtnLabel.textContent = 'Configuración';
           el.liveSyncBadge.textContent = 'Google Sheets · Actualización cada 6s';
+          el.loginModeHint.textContent = 'Verificación vía Google Apps Script';
           el.modalStatusBox.className = 'p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs font-medium';
           el.modalStatusBox.innerHTML =
             'Conectado por defecto a <strong>Google Apps Script</strong>. Cada envío actualiza la celda correspondiente en tu hoja de cálculo.';
@@ -832,8 +1047,16 @@
       }
 
       async function sendScoreToAppsScript(payload) {
-        // Primero intentamos POST con CORS estándar; si Google Apps Script devuelve respuesta JSON, la leemos.
-        // Si el navegador bloquea o falla CORS tras ejecutar el script, usamos fallback con mode: 'no-cors'.
+        if (!appState.authenticated || !appState.authKey) {
+          throw new Error('Sesión no autorizada.');
+        }
+
+        const bodyWithAuth = {
+          ...payload,
+          clave: appState.authKey,
+          pin: appState.authKey
+        };
+
         try {
           const response = await fetch(appState.scriptUrl, {
             method: 'POST',
@@ -841,7 +1064,7 @@
             headers: {
               'Content-Type': 'text/plain;charset=utf-8'
             },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(bodyWithAuth)
           });
 
           if (!response.ok) {
@@ -850,35 +1073,42 @@
 
           const text = await response.text();
           if (text) {
-            try {
-              const json = JSON.parse(text);
-              if (json && json.ok === false) {
-                throw new Error(json.error || 'Error devuelto por Google Apps Script');
-              }
-            } catch (parseErr) {
-              if (parseErr.message && parseErr.message.includes('Error devuelto por Google Apps Script')) {
-                throw parseErr;
-              }
+            const json = JSON.parse(text);
+            if (json && json.ok === false) {
+              throw new Error(json.error || 'Error devuelto por Google Apps Script');
             }
           }
-          return { delivered: true, mode: 'cors' };
+          return { delivered: true };
         } catch (corsError) {
-          // Fallback compatible con redirecciones de Google Apps Script
+          if (corsError.message && (
+            corsError.message.includes('Error devuelto por Google Apps Script') ||
+            corsError.message.includes('Clave') ||
+            corsError.message.includes('Datos inválidos')
+          )) {
+            throw corsError;
+          }
           await fetch(appState.scriptUrl, {
             method: 'POST',
             mode: 'no-cors',
             headers: {
               'Content-Type': 'text/plain;charset=utf-8'
             },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(bodyWithAuth)
           });
-          return { delivered: true, mode: 'no-cors' };
+          return { delivered: true };
         }
       }
 
       async function fetchStandingsFromAppsScript() {
+        if (!appState.authenticated || !appState.authKey) {
+          throw new Error('Sesión no autorizada.');
+        }
+
         const sep = appState.scriptUrl.includes('?') ? '&' : '?';
-        const url = `${appState.scriptUrl}${sep}_=${Date.now()}`;
+        const url =
+          `${appState.scriptUrl}${sep}clave=${encodeURIComponent(appState.authKey)}` +
+          `&pin=${encodeURIComponent(appState.authKey)}&_=${Date.now()}`;
+
         const response = await fetch(url, { method: 'GET', mode: 'cors' });
         if (!response.ok) {
           throw new Error(`No se pudo consultar la clasificación (${response.status})`);
@@ -906,6 +1136,7 @@
       // ---------------------------------------------------------------------
       async function handleFormSubmit(e) {
         e.preventDefault();
+        if (!enforceAccessGate()) return;
         hideFeedback();
 
         const rawPoints = el.pointsInput.value.trim().replace(',', '.');
@@ -999,13 +1230,11 @@
         const sorted = [...standings].sort((a, b) => b.score - a.score);
         const maxScore = Math.max(...sorted.map((s) => s.score), 10);
 
-        // 1. Medir posiciones verticales actuales (FLIP - First)
         const prevTops = new Map();
         el.barsStage.querySelectorAll('[data-team]').forEach((card) => {
           prevTops.set(card.dataset.team, card.getBoundingClientRect().top);
         });
 
-        // 2. Reordenar nodos en el DOM según ranking
         sorted.forEach((team, idx) => {
           const position = idx + 1;
           let card = el.barsStage.querySelector(`[data-team="${team.name}"]`);
@@ -1038,7 +1267,6 @@
             el.barsStage.appendChild(card);
           }
 
-          // Actualizar posición, medalla y puntuación
           const posBadge = card.querySelector('.pos-badge');
           if (position === 1) {
             posBadge.textContent = '🥇';
@@ -1064,18 +1292,15 @@
 
           card.querySelector('.score-value').textContent = String(team.score);
 
-          // Ancho proporcional al líder (mínimo 3% si tiene puntos)
           const pct = team.score > 0 ? Math.max(4, Math.min(100, (team.score / maxScore) * 100)) : 0;
           const barFill = card.querySelector('.bar-fill');
           requestAnimationFrame(() => {
             barFill.style.width = `${pct}%`;
           });
 
-          // Mover elemento al orden correcto
           el.barsStage.appendChild(card);
         });
 
-        // 3. Animar desplazamiento vertical FLIP (Invert + Play)
         requestAnimationFrame(() => {
           el.barsStage.querySelectorAll('[data-team]').forEach((card) => {
             const teamName = card.dataset.team;
@@ -1096,6 +1321,11 @@
       }
 
       async function refreshLeaderboard() {
+        if (!appState.authenticated) {
+          enforceAccessGate();
+          return;
+        }
+
         el.refreshIcon.classList.add('animate-spin');
         try {
           let standings;
@@ -1124,6 +1354,7 @@
       }
 
       function openLeaderboard() {
+        if (!enforceAccessGate()) return;
         appState.leaderboardOpen = true;
         el.leaderboardView.classList.remove('hidden');
         refreshLeaderboard();
@@ -1141,18 +1372,34 @@
       // ---------------------------------------------------------------------
       // Eventos de interfaz
       // ---------------------------------------------------------------------
+      function openConfigModal() {
+        el.scriptUrlInput.value = appState.scriptUrl;
+        el.toggleSimulationBtn.textContent = appState.simulationMode
+          ? 'Volver a Google Sheets'
+          : 'Activar Simulación Local';
+        updateConnectionBadge();
+        el.configModal.classList.remove('hidden');
+      }
+
       function bindEvents() {
+        el.loginForm.addEventListener('submit', handleLoginSubmit);
+        el.openLoginConfigBtn.addEventListener('click', openConfigModal);
+        el.lockAppBtn.addEventListener('click', lockApplication);
+
         el.trialSelect.addEventListener('change', (e) => {
+          if (!enforceAccessGate()) return;
           applyTrialTheme(Number(e.target.value));
         });
 
         el.teamSelect.addEventListener('change', (e) => {
+          if (!enforceAccessGate()) return;
           appState.selectedTeamIndex = Number(e.target.value);
           updateAttemptBadge();
         });
 
         document.querySelectorAll('.quick-score-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
+            if (!enforceAccessGate()) return;
             el.pointsInput.value = btn.dataset.quickScore;
             el.pointsInput.focus();
           });
@@ -1161,18 +1408,14 @@
         el.scoreForm.addEventListener('submit', handleFormSubmit);
 
         el.openLeaderboardBtn.addEventListener('click', openLeaderboard);
-        el.backToMonitorBtn.addEventListener('click', closeLeaderboard);
+        el.backToMonitorBtn.addEventListener('click', () => {
+          if (!enforceAccessGate()) return;
+          closeLeaderboard();
+          applyTrialTheme(appState.selectedTrialIndex);
+        });
         el.refreshLeaderboardBtn.addEventListener('click', refreshLeaderboard);
 
-        // Modal de configuración
-        el.openConfigBtn.addEventListener('click', () => {
-          el.scriptUrlInput.value = appState.scriptUrl;
-          el.toggleSimulationBtn.textContent = appState.simulationMode
-            ? 'Volver a Google Sheets'
-            : 'Activar Simulación Local';
-          updateConnectionBadge();
-          el.configModal.classList.remove('hidden');
-        });
+        el.openConfigBtn.addEventListener('click', openConfigModal);
 
         el.closeConfigBtn.addEventListener('click', () => {
           el.configModal.classList.add('hidden');
@@ -1186,24 +1429,34 @@
 
         el.saveUrlAndConnectBtn.addEventListener('click', () => {
           const url = el.scriptUrlInput.value.trim() || DEFAULT_APPS_SCRIPT_URL;
+          const changed = url !== appState.scriptUrl || appState.simulationMode;
           appState.scriptUrl = url;
           appState.simulationMode = false;
           localStorage.setItem(STORAGE_KEYS.url, url);
           localStorage.setItem(STORAGE_KEYS.sim, 'false');
+          if (changed) {
+            appState.authenticated = false;
+            appState.authKey = '';
+          }
           updateConnectionBadge();
           updateAttemptBadge();
           el.configModal.classList.add('hidden');
-          showFeedback('success', 'Conectado a Google Sheets', 'URL de Google Apps Script guardada y activa.');
-          if (appState.leaderboardOpen) refreshLeaderboard();
+          enforceAccessGate();
+          if (appState.authenticated) {
+            showFeedback('success', 'Conectado a Google Sheets', 'URL de Google Apps Script guardada y activa.');
+            if (appState.leaderboardOpen) refreshLeaderboard();
+          }
         });
 
         el.toggleSimulationBtn.addEventListener('click', () => {
           appState.simulationMode = !appState.simulationMode;
+          appState.authenticated = false;
+          appState.authKey = '';
           localStorage.setItem(STORAGE_KEYS.sim, String(appState.simulationMode));
           updateConnectionBadge();
           updateAttemptBadge();
           el.configModal.classList.add('hidden');
-          if (appState.leaderboardOpen) refreshLeaderboard();
+          enforceAccessGate();
         });
 
         el.resetLocalScoresBtn.addEventListener('click', () => {
@@ -1211,17 +1464,19 @@
           saveLocalScores();
           updateAttemptBadge();
           el.configModal.classList.add('hidden');
-          showFeedback('warning', 'Datos locales reiniciados', 'Las puntuaciones almacenadas en este navegador se han puesto a 0.');
-          if (appState.leaderboardOpen) refreshLeaderboard();
+          if (appState.authenticated) {
+            showFeedback('warning', 'Datos locales reiniciados', 'Las puntuaciones almacenadas en este navegador se han puesto a 0.');
+            if (appState.leaderboardOpen) refreshLeaderboard();
+          }
         });
       }
 
-      // Arranque inicial
+      // Arranque inicial bloqueado hasta introducir la clave
       populateSelectors();
       createSnowflakes();
       updateConnectionBadge();
-      applyTrialTheme(0);
       bindEvents();
+      enforceAccessGate();
     })();
   </script>
 </body>
